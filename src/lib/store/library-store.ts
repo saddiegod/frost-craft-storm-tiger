@@ -666,10 +666,15 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       if (!playlist.smart) await putPlaylist(playlist);
     }
     const queue = get().queue.filter((qid) => qid !== id);
-    let { currentId, index, isPlaying } = get();
+    const { index } = get();
+    let { currentId, isPlaying } = get();
     if (currentId === id) {
       audioEngine.pause();
-      currentId = queue[Math.min(index, Math.max(0, queue.length - 1))] ?? null;
+      if (queue.length === 0) {
+        currentId = null;
+      } else {
+        currentId = queue[Math.min(index, queue.length - 1)] ?? null;
+      }
       isPlaying = false;
       if (currentId) await get().playTrack(currentId, queue);
     }
