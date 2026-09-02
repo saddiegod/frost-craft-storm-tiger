@@ -1,7 +1,7 @@
-//#region node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-By5U06os.js
+//#region node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-DRGwNFnQ.js
 var tsrStartManifest = () => ({ routes: {
 	__root__: {
-		filePath: "/workspace/src/routes/__root.tsx",
+		filePath: "/app/src/routes/__root.tsx",
 		children: ["/_app"],
 		preloads: [
 			"/assets/index-BH8bvFwn.js",
@@ -18,7 +18,7 @@ var tsrStartManifest = () => ({ routes: {
 		} }]
 	},
 	"/_app": {
-		filePath: "/workspace/src/routes/_app.tsx",
+		filePath: "/app/src/routes/_app.tsx",
 		children: [
 			"/_app/library",
 			"/_app/playlists",
@@ -40,7 +40,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/library": {
-		filePath: "/workspace/src/routes/_app/library.tsx",
+		filePath: "/app/src/routes/_app/library.tsx",
 		children: void 0,
 		preloads: [
 			"/assets/library-BT9Zqzwm.js",
@@ -53,7 +53,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/playlists": {
-		filePath: "/workspace/src/routes/_app/playlists.tsx",
+		filePath: "/app/src/routes/_app/playlists.tsx",
 		children: ["/_app/playlists/$id"],
 		preloads: [
 			"/assets/playlists-JzOi4hTN.js",
@@ -62,7 +62,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/search": {
-		filePath: "/workspace/src/routes/_app/search.tsx",
+		filePath: "/app/src/routes/_app/search.tsx",
 		children: void 0,
 		preloads: [
 			"/assets/search-7w8p8fSQ.js",
@@ -73,7 +73,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/settings": {
-		filePath: "/workspace/src/routes/_app/settings.tsx",
+		filePath: "/app/src/routes/_app/settings.tsx",
 		children: void 0,
 		preloads: [
 			"/assets/settings-D46ru7x8.js",
@@ -82,7 +82,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/": {
-		filePath: "/workspace/src/routes/_app/index.tsx",
+		filePath: "/app/src/routes/_app/index.tsx",
 		children: void 0,
 		preloads: [
 			"/assets/_app-_RlCzjCA.js",
@@ -95,7 +95,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/album/$id": {
-		filePath: "/workspace/src/routes/_app/album.$id.tsx",
+		filePath: "/app/src/routes/_app/album.$id.tsx",
 		children: void 0,
 		preloads: [
 			"/assets/album._id-BcGpAhqd.js",
@@ -106,7 +106,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/artist/$id": {
-		filePath: "/workspace/src/routes/_app/artist.$id.tsx",
+		filePath: "/app/src/routes/_app/artist.$id.tsx",
 		children: void 0,
 		preloads: [
 			"/assets/artist._id-9BHCtzhq.js",
@@ -118,7 +118,7 @@ var tsrStartManifest = () => ({ routes: {
 		]
 	},
 	"/_app/playlists/$id": {
-		filePath: "/workspace/src/routes/_app/playlists.$id.tsx",
+		filePath: "/app/src/routes/_app/playlists.$id.tsx",
 		children: void 0,
 		preloads: ["/assets/playlists._id-BxlEEhaj.js", "/assets/track-row-CYwhEc8G.js"]
 	}
