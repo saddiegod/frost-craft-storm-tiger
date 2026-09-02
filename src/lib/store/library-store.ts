@@ -332,6 +332,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     }
     set({ importing: true, importProgress: { done: 0, total: list.length } });
     const added: Track[] = [];
+    let failedCount = 0;
     for (let i = 0; i < list.length; i += 1) {
       const file = list[i]!;
       try {
@@ -367,15 +368,24 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         if (meta.cover) await putCover(id, meta.cover);
         await putTrack(track);
         added.push(track);
-      } catch {
-        // skip unreadable file
+      } catch (e) {
+        console.warn(`LUMA: No se pudo importar ${file.name}`, e);
+        failedCount += 1;
       }
       set({ importProgress: { done: i + 1, total: list.length } });
     }
+
+    let toastMsg = added.length === 1 ? "Canción añadida a tu biblioteca" : `${added.length} canciones añadidas`;
+    if (failedCount > 0) {
+      toastMsg = added.length > 0
+        ? `${added.length} añadidas, ${failedCount} fallaron (formato incompatible)`
+        : `No se pudieron importar los archivos (formato no compatible)`;
+    }
+
     set({
       tracks: [...added, ...get().tracks],
       importing: false,
-      toast: added.length === 1 ? "Canción añadida a tu biblioteca" : `${added.length} canciones añadidas`,
+      toast: toastMsg,
     });
     persistSoon(get);
   },
