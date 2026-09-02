@@ -325,7 +325,12 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   },
 
   importFiles: async (files) => {
-    const list = [...files].filter((file) => file.type.startsWith("audio") || /\.(mp3|m4a|aac|flac|wav|ogg|opus|aiff|aif)$/i.test(file.name));
+    const list = [...files].filter((file) => {
+      const isAudioType = typeof file.type === "string" && file.type.startsWith("audio/");
+      const isSupportedExt = /\.(mp3|m4a|aac|flac|wav|ogg|opus|aiff|aif)$/i.test(file.name || "");
+      return isAudioType || isSupportedExt;
+    });
+
     if (list.length === 0) {
       set({ toast: "No se encontraron archivos de audio" });
       return;
