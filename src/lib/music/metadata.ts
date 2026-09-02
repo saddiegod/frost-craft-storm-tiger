@@ -103,7 +103,8 @@ export async function parseTrackFile(file: File): Promise<ParsedMetadata> {
       mimeType: parsed.format.codec ? mimeType : mimeType,
       cover,
     };
-  } catch {
+  } catch (error) {
+    console.warn(`LUMA: No se pudieron leer metadatos de ${file.name}. Usando fallback.`, error);
     fallback.duration = await readDuration(file);
     return fallback;
   }
