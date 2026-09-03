@@ -25,7 +25,7 @@ export function TabBar() {
                 to={tab.to}
                 className={cn(
                   "flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[10px] tracking-wide",
-                  active ? "text-fg" : "text-faint",
+                  active ? "text-accent" : "text-faint",
                 )}
               >
                 <Icon className="size-[1.35rem]" strokeWidth={active ? 2.1 : 1.7} />

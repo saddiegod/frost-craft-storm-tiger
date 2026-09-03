@@ -326,6 +326,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   importFiles: async (files) => {
     const list = [...files].filter((file) => {
+      if (file.size === 0) return false;
       const isAudioType = typeof file.type === "string" && file.type.startsWith("audio/");
       const isSupportedExt = /\.(mp3|m4a|aac|flac|wav|ogg|opus|aiff|aif)$/i.test(file.name || "");
       return isAudioType || isSupportedExt;
@@ -374,7 +375,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         await putTrack(track);
         added.push(track);
       } catch (e) {
-        console.warn(`LUMA: No se pudo importar ${file.name}`, e);
+        console.warn(`SHINE: No se pudo importar ${file.name}`, e);
         failedCount += 1;
       }
       set({ importProgress: { done: i + 1, total: list.length } });
@@ -417,7 +418,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         format: "wav",
         mimeType: "audio/wav",
         size: blob.size,
-        folder: "Demos LUMA",
+        folder: "Demos SHINE",
         fileName: `${spec.title}.wav`,
         addedAt: Date.now() - (DEMO_SPECS.length - i) * 1000,
         playCount: 0,
@@ -438,7 +439,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     set({
       tracks: [...added, ...get().tracks],
       importing: false,
-      toast: "Seis piezas originales añadidas para explorar LUMA",
+      toast: "Seis piezas originales añadidas para explorar SHINE",
     });
   },
 
@@ -749,7 +750,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const text = `${track.title} — ${track.artist}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: track.title, text: `${text} · LUMA Music` });
+        await navigator.share({ title: track.title, text: `${text} · SHINE Music` });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(text);
         set({ toast: "Copiado al portapapeles" });

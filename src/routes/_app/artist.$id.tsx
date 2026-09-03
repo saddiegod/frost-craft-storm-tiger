@@ -48,15 +48,24 @@ function ArtistPage() {
             <p className="text-sm text-muted">
               {list.length} canciones · {albums.length} álbumes
             </p>
-            <Button
-              className="mt-3"
-              onClick={() => {
-                if (ids[0]) void playTrack(ids[0], ids);
-              }}
-            >
-              <Play className="size-4 fill-current ml-0.5" />
-              Reproducir
-            </Button>
+            <div className="mt-3 flex gap-2">
+              <Button
+                onClick={() => {
+                  if (ids[0]) void playTrack(ids[0], ids);
+                }}
+              >
+                <Play className="size-4 fill-current ml-0.5" />
+                Reproducir
+              </Button>
+              <Button
+                variant="subtle"
+                onClick={() => {
+                  if (ids[0]) void playTrack(ids[Math.floor(Math.random() * ids.length)]!, ids);
+                }}
+              >
+                Mix
+              </Button>
+            </div>
           </div>
         </div>
 

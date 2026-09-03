@@ -1,2 +1,2 @@
-# LUMA 1
-LUMA Music local app
+# SHINE 1
+SHINE Music local app
