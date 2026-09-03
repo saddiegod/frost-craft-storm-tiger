@@ -104,7 +104,7 @@ export async function parseTrackFile(file: File): Promise<ParsedMetadata> {
       cover,
     };
   } catch (error) {
-    console.warn(`LUMA: No se pudieron leer metadatos de ${file.name}. Usando fallback.`, error);
+    console.warn(`SHINE: No se pudieron leer metadatos de ${file.name}. Usando fallback.`, error);
     fallback.duration = await readDuration(file);
     return fallback;
   }

@@ -33,12 +33,16 @@ function HomePage() {
   const favorites = tracks.filter((t) => t.favorite).slice(0, 8);
   const added = [...tracks].sort((a, b) => b.addedAt - a.addedAt).slice(0, 8);
   const forYou = recommend(tracks, 8);
+  const playTrack = useLibraryStore((s) => s.playTrack);
   const ids = tracks.map((t) => t.id);
+
+  const genres = Array.from(new Set(tracks.map(t => t.genre).filter(Boolean)));
+  const topGenres = genres.slice(0, 6);
 
   if (tracks.length === 0) {
     return (
       <div className="px-5">
-        <PageHeader kicker="LUMA" title="Inicio" />
+        <PageHeader kicker="SHINE" title="Inicio" />
         <EmptyState
           title="Tu biblioteca está esperando."
           body="Importa los archivos que ya tienes en tu teléfono. Nada se sube a ningún servidor."
@@ -57,7 +61,7 @@ function HomePage() {
 
   return (
     <div className="pb-8">
-      <PageHeader kicker={kicker} title="LUMA 1" action={<ImportMusic variant="subtle" label="Añadir" />} />
+      <PageHeader kicker={kicker} title="SHINE 1" action={<ImportMusic variant="subtle" label="Añadir" />} />
 
       {recentAlbums.length > 0 ? (
         <section className="mt-2">
@@ -117,6 +121,27 @@ function HomePage() {
           {forYou.map((track) => (
             <TrackRow key={track.id} track={track} queue={forYou.map((t) => t.id)} showAlbum />
           ))}
+        </section>
+      ) : null}
+
+      {topGenres.length > 0 ? (
+        <section className="mt-8 px-5">
+          <h2 className="mb-3 font-display text-xl text-fg">Mixes</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {topGenres.map(genre => (
+              <Button
+                key={genre}
+                variant="subtle"
+                onClick={() => {
+                  const genreIds = tracks.filter(t => t.genre === genre).map(t => t.id);
+                  if (genreIds[0]) void playTrack(genreIds[Math.floor(Math.random() * genreIds.length)]!, genreIds);
+                }}
+                className="justify-start px-4 overflow-hidden"
+              >
+                <span className="truncate">{genre}</span>
+              </Button>
+            ))}
+          </div>
         </section>
       ) : null}
     </div>

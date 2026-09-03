@@ -67,7 +67,7 @@ export function FullPlayer() {
         </button>
         <div className="flex flex-col items-center">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">REPRODUCIENDO</p>
-          <p className="text-xs font-medium text-fg mt-0.5">{track.album !== "Álbum desconocido" ? track.album : "LUMA"}</p>
+          <p className="text-xs font-medium text-fg mt-0.5">{track.album !== "Álbum desconocido" ? track.album : "SHINE"}</p>
         </div>
         <button type="button" className="grid size-10 place-items-center rounded-full bg-surface/50 text-fg hover:bg-surface/80 transition-colors" onClick={() => setShowInfo(true, track.id)} aria-label="Información">
           <span className="text-xl leading-none font-bold">···</span>
