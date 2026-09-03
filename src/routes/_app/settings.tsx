@@ -21,7 +21,7 @@ function SettingsPage() {
 
   return (
     <div className="pb-10">
-      <PageHeader kicker="LUMA" title="Ajustes" />
+      <PageHeader kicker="LUMA 1" title="Ajustes" />
       <div className="px-5 space-y-8">
         <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Biblioteca</h2>

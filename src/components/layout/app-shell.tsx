@@ -78,7 +78,7 @@ function Splash() {
     <div className="grid size-full place-items-center">
       <div className="stagger-in text-center">
         <p className="text-[11px] uppercase tracking-[0.28em] text-muted">Reproductor local</p>
-        <h1 className="mt-2 font-display text-5xl text-fg">LUMA</h1>
+        <h1 className="mt-2 font-display text-5xl text-fg">LUMA 1</h1>
       </div>
     </div>
   );
