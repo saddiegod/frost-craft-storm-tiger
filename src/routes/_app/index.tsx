@@ -57,7 +57,7 @@ function HomePage() {
 
   return (
     <div className="pb-8">
-      <PageHeader kicker={kicker} title="LUMA" action={<ImportMusic variant="subtle" label="Añadir" />} />
+      <PageHeader kicker={kicker} title="LUMA 1" action={<ImportMusic variant="subtle" label="Añadir" />} />
 
       {recentAlbums.length > 0 ? (
         <section className="mt-2">
