@@ -18,6 +18,7 @@ import {
 } from "@/lib/music/db";
 import { objectUrlForCover, revokeCoverUrl } from "@/lib/music/covers";
 import { parseTrackFile } from "@/lib/music/metadata";
+import { storeAudioFile, loadAudioFile, deleteAudioFile } from "@/lib/music/fs";
 import { DEMO_SPECS, renderDemo } from "@/lib/music/wav";
 import {
   albumKey,
@@ -370,7 +371,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           lyrics: null,
           source: "import",
         };
-        await putAudio(id, file);
+        await storeAudioFile(id, file);
         if (meta.cover) await putCover(id, meta.cover);
         await putTrack(track);
         added.push(track);
@@ -673,6 +674,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   deleteFromLibrary: async (id) => {
     await deleteTrackRecord(id);
+    await deleteAudioFile(id);
     revokeCoverUrl(id);
     const tracks = get().tracks.filter((t) => t.id !== id);
     const playlists = get().playlists.map((p) =>
