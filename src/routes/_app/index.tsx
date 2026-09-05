@@ -36,8 +36,7 @@ function HomePage() {
   const playTrack = useLibraryStore((s) => s.playTrack);
   const ids = tracks.map((t) => t.id);
 
-  const genres = Array.from(new Set(tracks.map(t => t.genre).filter(Boolean)));
-  const topGenres = genres.slice(0, 6);
+
 
   if (tracks.length === 0) {
     return (
@@ -124,26 +123,6 @@ function HomePage() {
         </section>
       ) : null}
 
-      {topGenres.length > 0 ? (
-        <section className="mt-8 px-5">
-          <h2 className="mb-3 font-display text-xl text-fg">Mixes</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {topGenres.map(genre => (
-              <Button
-                key={genre}
-                variant="subtle"
-                onClick={() => {
-                  const genreIds = tracks.filter(t => t.genre === genre).map(t => t.id);
-                  if (genreIds[0]) void playTrack(genreIds[Math.floor(Math.random() * genreIds.length)]!, genreIds);
-                }}
-                className="justify-start px-4 overflow-hidden"
-              >
-                <span className="truncate">{genre}</span>
-              </Button>
-            ))}
-          </div>
-        </section>
-      ) : null}
     </div>
   );
 }

@@ -57,14 +57,7 @@ function ArtistPage() {
                 <Play className="size-4 fill-current ml-0.5" />
                 Reproducir
               </Button>
-              <Button
-                variant="subtle"
-                onClick={() => {
-                  if (ids[0]) void playTrack(ids[Math.floor(Math.random() * ids.length)]!, ids);
-                }}
-              >
-                Mix
-              </Button>
+
             </div>
           </div>
         </div>
