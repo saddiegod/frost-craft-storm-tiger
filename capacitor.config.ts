@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.shine.music',
+  appId: 'com.jules.shine',
   appName: 'SHINE',
-  webDir: 'dist/client'
+  webDir: 'dist'
 };
 
 export default config;
