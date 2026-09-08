@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SHINE</string>
+    <string name="title_activity_main">SHINE</string>
+    <string name="package_name">com.jules.shine</string>
+    <string name="custom_url_scheme">com.jules.shine</string>
+</resources>

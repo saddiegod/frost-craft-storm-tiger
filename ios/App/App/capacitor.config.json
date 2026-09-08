@@ -1,0 +1,12 @@
+{
+	"appId": "com.jules.shine",
+	"appName": "SHINE",
+	"webDir": "dist",
+	"packageClassList": [
+		"MediaPlugin",
+		"FilesystemPlugin",
+		"PreferencesPlugin",
+		"SplashScreenPlugin",
+		"StatusBarPlugin"
+	]
+}
