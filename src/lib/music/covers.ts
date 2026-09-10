@@ -23,7 +23,7 @@ export function generativeCoverDataUrl(seed: string, size = 400): string {
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
 
-  const h = hashString(seed || "luma");
+  const h = hashString(seed || "shine");
   const palette = PALETTES[h % PALETTES.length]!;
   ctx.fillStyle = palette[0]!;
   ctx.fillRect(0, 0, size, size);

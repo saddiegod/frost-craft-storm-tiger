@@ -1,7 +1,7 @@
 import type { AppSettings, PlaybackSession, Playlist, Track } from "./types";
 import { EQ_PRESETS } from "./types";
 
-const DB_NAME = "luma-music";
+const DB_NAME = "shine-music";
 const DB_VERSION = 1;
 
 type StoreName = "tracks" | "audio" | "covers" | "playlists" | "kv";

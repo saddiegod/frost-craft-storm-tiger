@@ -29,8 +29,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
   }, [toast, clearToast]);
 
   return (
-    <div className="luma-frame">
-      <div className="luma-phone">
+    <div className="shine-frame">
+      <div className="shine-phone">
         {!hydrated ? (
           <Splash />
         ) : (

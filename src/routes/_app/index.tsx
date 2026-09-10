@@ -33,10 +33,7 @@ function HomePage() {
   const favorites = tracks.filter((t) => t.favorite).slice(0, 8);
   const added = [...tracks].sort((a, b) => b.addedAt - a.addedAt).slice(0, 8);
   const forYou = recommend(tracks, 8);
-  const playTrack = useLibraryStore((s) => s.playTrack);
   const ids = tracks.map((t) => t.id);
-
-
 
   if (tracks.length === 0) {
     return (
@@ -122,7 +119,6 @@ function HomePage() {
           ))}
         </section>
       ) : null}
-
     </div>
   );
 }

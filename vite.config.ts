@@ -1,21 +1,23 @@
 import { defineConfig } from "vite";
+import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
-import path from "path";
 
 export default defineConfig({
+  server: {
+    host: "0.0.0.0",
+    port: 8080,
+    strictPort: true,
+  },
+  preview: {
+    host: "127.0.0.1",
+    port: 8081,
+    strictPort: true,
+  },
+  resolve: { tsconfigPaths: true },
   plugins: [
-    TanStackRouterVite(),
     tailwindcss(),
+    TanStackRouterVite(),
     viteReact(),
   ],
-  resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "./src"),
-    },
-  },
-  build: {
-    outDir: 'dist'
-  }
 });
