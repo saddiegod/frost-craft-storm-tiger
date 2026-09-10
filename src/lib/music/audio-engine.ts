@@ -16,7 +16,6 @@ class AudioEngine {
   private gain: GainNode | null = null;
   private objectUrl: string | null = null;
   private graphReady = false;
-  private bypassed = false;
   private callbacks: EngineCallbacks | null = null;
   private volume = 0.9;
   private gains = [...EQ_PRESETS.flat.gains];
@@ -51,13 +50,8 @@ class AudioEngine {
 
   private async ensureGraph() {
     const audio = this.ensureAudio();
-    if (this.graphReady || this.bypassed) {
+    if (this.graphReady) {
       if (this.ctx?.state === "suspended") await this.ctx.resume();
-      return;
-    }
-    // Mobile Safari kills background playback when Web Audio API graph is active
-    if (typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      this.bypassed = true;
       return;
     }
     try {

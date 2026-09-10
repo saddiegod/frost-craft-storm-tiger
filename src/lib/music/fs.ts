@@ -1,6 +1,6 @@
 import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Capacitor } from '@capacitor/core';
 
-// In browser, fallback to localforage
 let localforage: any = null;
 const isNative = typeof window !== 'undefined' && (window as any)?.Capacitor?.isNative;
 
@@ -43,20 +43,30 @@ export async function storeAudioFile(id: string, file: Blob): Promise<void> {
   }
 }
 
-export async function loadAudioFile(id: string): Promise<Blob | null> {
+export async function getAudioSrc(id: string): Promise<string | null> {
   if (isNative) {
     try {
-      const result = await Filesystem.readFile({
+      const uriResult = await Filesystem.getUri({
         path: `music/${id}`,
         directory: Directory.Data,
       });
-      return base64ToBlob(`data:audio/mpeg;base64,${result.data}`);
-    } catch {
+      return Capacitor.convertFileSrc(uriResult.uri);
+    } catch (e) {
+      console.error("[FS] getAudioSrc native error:", e);
       return null;
     }
   } else {
-    if (!localforage) await import('localforage').then(lf => localforage = lf.default);
-    return localforage.getItem(id);
+    try {
+      if (!localforage) await import('localforage').then(lf => localforage = lf.default);
+      const blob = await localforage.getItem(id);
+      if (blob) {
+        return URL.createObjectURL(blob);
+      }
+      return null;
+    } catch (e) {
+      console.error("[FS] getAudioSrc web error:", e);
+      return null;
+    }
   }
 }
 

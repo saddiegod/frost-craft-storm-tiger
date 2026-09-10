@@ -3,11 +3,7 @@ node_modules/
 .github_repo
 .env
 .env.*
-.vercel/
-.vercel
-ios
-android
-dist
 
-.vercel
 dist
+ios/App/App/public
+android/app/src/main/assets/public
