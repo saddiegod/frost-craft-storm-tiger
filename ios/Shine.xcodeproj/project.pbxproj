@@ -1,0 +1,440 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2BD6C7D4E4452286113BB2B5 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 0CAE8F1FCE64AC40883B717A;
+		};
+		2802213CE75B95DA529E6971 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 4834A9C1B17A6CD7B9B0AB8F;
+		};
+		192E12A99429518EA72973ED /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = FB2A858AEACB1A16631D873F;
+		};
+		EE39A4D5AC66A961CA378EDE /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = FDDCE98673829681C4B1A900;
+		};
+		39C863A579E6457E3F8C4500 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 0F4D060DDBFFAE16BC8087C5;
+		};
+		67F1599835870BE6473BBFA3 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 237781B4469C8E887D2175C0;
+		};
+		8C8125E31EED28AC894BCF4B /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 84C198F7CB9B25F4C17B109B;
+		};
+		CA40FFBB29731CEF9FD4B8D0 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = D8EF46C1CC393464318F53BC;
+		};
+		4FD488EDE5ADE0422CC93257 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 4072DBF09A32D83E6E8E9069;
+		};
+		C5FC917AA851CF5E7D794ECA /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 6FF64BA5C77093F36694B986;
+		};
+		5D7FBDC8412E7E42F2045A5B /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 8E8EF87F03A8923722C0F18B;
+		};
+		C5448B44CFA90D4B96C662B7 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 43A9D19F4DEB1B744C785425;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		840841C6A229F8ADC5D78649 /* PBXContainerItemProxy */ = {
+			isa = "PBXContainerItemProxy";
+			containerPortal = 985959785319747668373CC6;
+			proxyType = 1;
+			remoteGlobalIDString = B493C97B9D81CEB4F8AFFC0C;
+			remoteInfo = "SHINE";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		CFB4DFD134896ACE8DE18B92 /* SHINE.app */ = {
+			isa = "PBXFileReference";
+			path = "SHINE.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+			explicitFileType = "wrapper.application";
+		};
+		23638A469634AD4506D3FD4D /* SHINETests.xctest */ = {
+			isa = "PBXFileReference";
+			path = "SHINETests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+			explicitFileType = "wrapper.cfbundle";
+		};
+		0CAE8F1FCE64AC40883B717A /* Shine/Core/Library.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/Core/Library.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		4834A9C1B17A6CD7B9B0AB8F /* Shine/Core/Lyrics.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/Core/Lyrics.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		FB2A858AEACB1A16631D873F /* Shine/Core/PlaybackQueue.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/Core/PlaybackQueue.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		FDDCE98673829681C4B1A900 /* Shine/ImportService.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/ImportService.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		0F4D060DDBFFAE16BC8087C5 /* Shine/LibraryScreens.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/LibraryScreens.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		237781B4469C8E887D2175C0 /* Shine/MusicLibrary.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/MusicLibrary.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		84C198F7CB9B25F4C17B109B /* Shine/MusicPlayer.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/MusicPlayer.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		D8EF46C1CC393464318F53BC /* Shine/PlayerScreens.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/PlayerScreens.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		4072DBF09A32D83E6E8E9069 /* Shine/PlaylistScreens.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/PlaylistScreens.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		6FF64BA5C77093F36694B986 /* Shine/ShineApp.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/ShineApp.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		8E8EF87F03A8923722C0F18B /* ShineTests/ImportPlaybackTests.swift */ = {
+			isa = "PBXFileReference";
+			path = "ShineTests/ImportPlaybackTests.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		43A9D19F4DEB1B744C785425 /* Shine/Assets.xcassets */ = {
+			isa = "PBXFileReference";
+			path = "Shine/Assets.xcassets";
+			sourceTree = "<group>";
+			lastKnownFileType = "folder.assetcatalog";
+		};
+		E0F16A9ECD08F1EEA5451B5B /* Shine/Info.plist */ = {
+			isa = "PBXFileReference";
+			path = "Shine/Info.plist";
+			sourceTree = "<group>";
+			lastKnownFileType = "text.plist.xml";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		4EDC8BFAFC6BD936B849F38C /* Products */ = {
+			isa = "PBXGroup";
+			name = "Products";
+			children = (
+				CFB4DFD134896ACE8DE18B92,
+				23638A469634AD4506D3FD4D,
+			);
+			sourceTree = "<group>";
+		};
+		40330AC15B9B4360CF36A5DF /* PBXGroup */ = {
+			isa = "PBXGroup";
+			children = (
+				0CAE8F1FCE64AC40883B717A,
+				4834A9C1B17A6CD7B9B0AB8F,
+				FB2A858AEACB1A16631D873F,
+				FDDCE98673829681C4B1A900,
+				0F4D060DDBFFAE16BC8087C5,
+				237781B4469C8E887D2175C0,
+				84C198F7CB9B25F4C17B109B,
+				D8EF46C1CC393464318F53BC,
+				4072DBF09A32D83E6E8E9069,
+				6FF64BA5C77093F36694B986,
+				8E8EF87F03A8923722C0F18B,
+				43A9D19F4DEB1B744C785425,
+				E0F16A9ECD08F1EEA5451B5B,
+				4EDC8BFAFC6BD936B849F38C,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B493C97B9D81CEB4F8AFFC0C /* SHINE */ = {
+			isa = "PBXNativeTarget";
+			name = "SHINE";
+			productName = "SHINE";
+			productType = "com.apple.product-type.application";
+			productReference = CFB4DFD134896ACE8DE18B92;
+			buildPhases = (
+				97115DFB696E29BDBC2FED51,
+				4E1CDF1A9ED32622E06571BA,
+			);
+			dependencies = (
+			);
+			buildConfigurationList = 1CF34D43A8414B1C5EF20D6E;
+		};
+		BE7EE8089993B271CF1A1B68 /* SHINETests */ = {
+			isa = "PBXNativeTarget";
+			name = "SHINETests";
+			productName = "SHINETests";
+			productType = "com.apple.product-type.bundle.unit-test";
+			productReference = 23638A469634AD4506D3FD4D;
+			buildPhases = (
+				25A017D7927469F86172A116,
+			);
+			dependencies = (
+				DA45FC5C352A560EED781701,
+			);
+			buildConfigurationList = A8B3D7D71F6958F7D26D3323;
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		985959785319747668373CC6 /* PBXProject */ = {
+			isa = "PBXProject";
+			buildConfigurationList = 9CFF64D8AE28E83EB00193AA;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "es";
+			knownRegions = (
+				"es",
+				"Base",
+			);
+			hasScannedForEncodings = 0;
+			mainGroup = 40330AC15B9B4360CF36A5DF;
+			productRefGroup = 4EDC8BFAFC6BD936B849F38C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B493C97B9D81CEB4F8AFFC0C,
+				BE7EE8089993B271CF1A1B68,
+			);
+			attributes = {
+				LastUpgradeCheck = "1600";
+				TargetAttributes = {
+					B493C97B9D81CEB4F8AFFC0C = {
+						CreatedOnToolsVersion = "16.0";
+						SystemCapabilities = {
+							com.apple.BackgroundModes = {
+								enabled = 1;
+							};
+						};
+					};
+					BE7EE8089993B271CF1A1B68 = {
+						CreatedOnToolsVersion = "16.0";
+						TestTargetID = B493C97B9D81CEB4F8AFFC0C;
+					};
+				};
+			};
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4E1CDF1A9ED32622E06571BA /* PBXResourcesBuildPhase */ = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				C5448B44CFA90D4B96C662B7,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		97115DFB696E29BDBC2FED51 /* PBXSourcesBuildPhase */ = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				2BD6C7D4E4452286113BB2B5,
+				2802213CE75B95DA529E6971,
+				192E12A99429518EA72973ED,
+				EE39A4D5AC66A961CA378EDE,
+				39C863A579E6457E3F8C4500,
+				67F1599835870BE6473BBFA3,
+				8C8125E31EED28AC894BCF4B,
+				CA40FFBB29731CEF9FD4B8D0,
+				4FD488EDE5ADE0422CC93257,
+				C5FC917AA851CF5E7D794ECA,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		25A017D7927469F86172A116 /* PBXSourcesBuildPhase */ = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				5D7FBDC8412E7E42F2045A5B,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DA45FC5C352A560EED781701 /* PBXTargetDependency */ = {
+			isa = "PBXTargetDependency";
+			target = B493C97B9D81CEB4F8AFFC0C;
+			targetProxy = 840841C6A229F8ADC5D78649;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E20609128BE34B268B1C1700 /* Debug */ = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				DEVELOPMENT_LANGUAGE = "es";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				ENABLE_TESTABILITY = "YES";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+		};
+		06D9FAC4492C016BD6137653 /* Release */ = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				DEVELOPMENT_LANGUAGE = "es";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				VALIDATE_PRODUCT = "YES";
+			};
+		};
+		6947E524C2DAB07AB0AD925F /* Debug */ = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				INFOPLIST_FILE = "Shine/Info.plist";
+				MARKETING_VERSION = "1.0.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.saddiegod.shinemusic";
+				PRODUCT_NAME = "SHINE";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+		};
+		470431989E5839FC32F35A62 /* Release */ = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				INFOPLIST_FILE = "Shine/Info.plist";
+				MARKETING_VERSION = "1.0.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.saddiegod.shinemusic";
+				PRODUCT_NAME = "SHINE";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+		};
+		26172DBFF28380DEEEADAFC5 /* Debug */ = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_STYLE = "Automatic";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.saddiegod.shinemusic.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SHINE.app/SHINE";
+			};
+		};
+		9F4A100B429D3A52A355113B /* Release */ = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_STYLE = "Automatic";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.saddiegod.shinemusic.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SHINE.app/SHINE";
+			};
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9CFF64D8AE28E83EB00193AA /* XCConfigurationList */ = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (
+				E20609128BE34B268B1C1700,
+				06D9FAC4492C016BD6137653,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		1CF34D43A8414B1C5EF20D6E /* XCConfigurationList */ = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (
+				6947E524C2DAB07AB0AD925F,
+				470431989E5839FC32F35A62,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		A8B3D7D71F6958F7D26D3323 /* XCConfigurationList */ = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (
+				26172DBFF28380DEEEADAFC5,
+				9F4A100B429D3A52A355113B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 985959785319747668373CC6;
+}

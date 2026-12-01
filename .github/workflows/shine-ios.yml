@@ -1,0 +1,56 @@
+name: SHINE Music iOS
+
+on:
+  push:
+    branches: [development/shine-ios, main]
+    paths: ['ios/**', '.github/workflows/shine-ios.yml']
+  pull_request:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/shine-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift core tests
+        run: swift test --package-path ios -c release
+      - name: Archive for iPhone (Release, unsigned)
+        run: |
+          xcodebuild -project ios/Shine.xcodeproj -scheme SHINE \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/SHINE.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+          ditto -c -k --keepParent "$RUNNER_TEMP/SHINE.xcarchive" "$RUNNER_TEMP/SHINE-iOS-Release-unsigned.zip"
+      - name: Save Release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHINE-iOS-Release-unsigned
+          path: ${{ runner.temp }}/SHINE-iOS-Release-unsigned.zip
+          if-no-files-found: error
+      - name: iOS simulator integration tests
+        run: |
+          device="$(xcrun simctl list devices --json available | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          for runtime in reversed(list(runtimes)):
+              for device in runtimes[runtime]:
+                  if device["name"].startswith("iPhone") and device["isAvailable"]:
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("No iPhone simulator installed.")
+          ')"
+          xcodebuild -project ios/Shine.xcodeproj -scheme SHINE \
+            -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/SHINE-tests.xcresult" CODE_SIGNING_ALLOWED=NO test
+      - name: Save simulator test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHINE-iOS-Test-Results
+          path: ${{ runner.temp }}/SHINE-tests.xcresult
+          if-no-files-found: ignore

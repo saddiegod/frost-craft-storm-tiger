@@ -1,0 +1,18 @@
+# Auditoría y verificación
+
+La rama de iOS se basa en `main` (`4d622b2`). La versión web usa React, TanStack, Vite, Zustand e IndexedDB. Su biblioteca y las funciones de organización son locales. El motor conecta un elemento HTML Audio a Web Audio, y usa Media Session cuando el navegador lo permite. La inicialización y los comandos de audio quedan sujetos al ciclo de vida de WebKit. También existen pistas generadas de demostración e interfaces futuras sin implementación de exportación o sincronización. El archivo `src/lib/music/fs.ts` contiene un intento aislado de integrar Capacitor y localForage, que no figuran entre las dependencias declaradas. No existe en la base un proyecto Xcode listo para firmar. Los reportes de la web cubren problemas de importación y Safari, con un alcance distinto al de esta entrega.
+
+La app iOS vive en `ios/`. SwiftUI conserva la organización y los flujos del reproductor con interfaz propia. AVPlayer lee del disco local, con modo de fondo de audio, AVAudioSession en modo playback y comandos y metadatos de MediaPlayer. Los archivos se copian a disco, se analizan por separado y el catálogo se guarda de manera atómica. Las carátulas se reducen a 768 px y usan una caché con límite. El reloj de reproducción actualiza el deslizador y las letras sin invalidar la biblioteca a cada tick.
+
+## Pruebas
+
+- **Ejecutadas en Linux con Swift 6.2.3.** Seis pruebas del núcleo en configuración Release. Cubren persistencia en disco y reapertura, error de catálogo corrupto, borrado y limpieza, búsqueda, reconciliación de sesión, edición de cola, aleatorio, repetición y análisis LRC. Las seis pasaron.
+- **Validación estática.** Se comprobaron la sintaxis de Swift y los archivos de proyecto y configuración. Linux no tiene el SDK de iOS.
+- **Automatización en macOS.** El workflow incluye un archivo Release para iPhone y pruebas de importación de audio WAV real, LRC, reapertura, restauración de posición, búsqueda por tiempo, eliminación y rechazo de duplicados y archivos inválidos. El resultado y los artefactos se consultan en [GitHub Actions](https://github.com/saddiegod/frost-craft-storm-tiger/actions/workflows/shine-ios.yml).
+
+## Pruebas pendientes en un iPhone físico
+
+- Importar MP3, M4A, FLAC y LRC desde En mi iPhone y un proveedor de Archivos. Reabrir en modo avión, confirmar biblioteca y posición.
+- Reproducir con AirPods durante varios cambios de pista con pantalla bloqueada. Confirmar portada, título, artista, pausa, avance, retroceso y barra de posición en el Centro de control.
+- Recibir una llamada y comprobar pausa. Confirmar reanudación únicamente cuando iOS la autorice. Desconectar los AirPods y comprobar que el audio no salte al altavoz.
+- Probar temporizador en segundo plano, falta de espacio y biblioteca grande. Medir memoria y CPU con Instruments. Comprobar interfaz, VoiceOver y tamaños de texto en un iPhone pequeño y uno grande.
