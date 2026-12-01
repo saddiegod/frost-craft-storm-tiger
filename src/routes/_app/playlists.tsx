@@ -1,3 +1,4 @@
+import { categorizedPlaylists } from "@/lib/store/smart-playlists";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/empty-state";
@@ -18,7 +19,7 @@ function PlaylistsPage() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const smart = playlists.filter((p) => p.smart);
+  const smart = [...playlists.filter((p) => p.smart), ...categorizedPlaylists(tracks)];
   const user = playlists.filter((p) => !p.smart);
 
   return (

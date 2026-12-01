@@ -43,6 +43,18 @@ function LibraryPage() {
   const setSort = useLibraryStore((s) => s.setSort);
   const sorted = sortTracks(tracks, sort);
   const ids = sorted.map((t) => t.id);
+  const letterOf = (title: string) => {
+    const letter = title.normalize("NFD").replace(/\p{M}/gu, "").trim().charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(letter) ? letter : "#";
+  };
+  const indexEntries = new Map<string, string>();
+  if (sort === "title") {
+    for (const track of sorted) {
+      const letter = letterOf(track.title);
+      if (!indexEntries.has(letter)) indexEntries.set(letter, track.id);
+    }
+  }
+  const letters = [...indexEntries.keys()];
 
   return (
     <div className="pb-8">
@@ -95,7 +107,16 @@ function LibraryPage() {
         ) : null}
 
         {filter === "songs" || filter === "downloads"
-          ? sorted.map((track) => <TrackRow key={track.id} track={track} queue={ids} showAlbum />)
+          ? <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                {sorted.map((track) => <div key={track.id} id={indexEntries.get(letterOf(track.title)) === track.id ? "storm-letter-" + letterOf(track.title) : undefined}>
+                  <TrackRow track={track} queue={ids} showAlbum />
+                </div>)}
+              </div>
+              {sort === "title" && letters.length > 1 && <nav aria-label="Índice alfabético" className="sticky top-2 max-h-[55dvh] overflow-y-auto">
+                {letters.map((letter) => <button key={letter} className="block min-h-7 min-w-8 text-xs text-accent" onClick={() => document.getElementById("storm-letter-" + letter)?.scrollIntoView({ block: "start" })}>{letter}</button>)}
+              </nav>}
+            </div>
           : null}
 
         {filter === "albums" ? (

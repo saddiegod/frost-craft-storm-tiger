@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EQ_BANDS, EQ_PRESETS, SLEEP_OPTIONS, type EqPresetId } from "@/lib/music/types";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -82,17 +82,30 @@ function LyricsSheet() {
   const track = tracks.find((t) => t.id === currentId);
   const [draft, setDraft] = useState("");
 
+  const activeLine = useRef<HTMLParagraphElement>(null);
+  const lines = parseLrc(track?.lyrics ?? "");
+  const activeIndex = lines.reduce((active, line, index) => line.at <= currentTime ? index : active, -1);
+  useEffect(() => {
+    if (open) activeLine.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [activeIndex, open]);
   if (!track) return null;
-  const lines = parseLrc(track.lyrics ?? "");
 
   return (
     <Sheet open={open} onOpenChange={setOpen} title="Letra">
+      <label className="mb-4 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-elevated px-4 text-sm focus-within:outline">
+        Importar .lrc
+        <input type="file" accept=".lrc,text/plain" className="sr-only" onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file && file.size <= 512_000) void file.text().then((lyrics) => setLyrics(track.id, lyrics)).catch(() => {});
+        }} />
+      </label>
       {lines.length > 0 ? (
         <div className="space-y-3 pb-6">
           {lines.map((line, i) => {
-            const active = currentTime >= line.at && (lines[i + 1] ? currentTime < lines[i + 1]!.at : true);
+            const active = i === activeIndex;
             return (
-              <p key={`${line.at}-${i}`} className={cn("text-base leading-relaxed", active ? "text-fg" : "text-muted")}>
+              <p ref={active ? activeLine : undefined} key={`${line.at}-${i}`} className={cn("text-base leading-relaxed", active ? "text-fg" : "text-muted")}>
                 {line.text}
               </p>
             );

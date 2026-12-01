@@ -17,7 +17,7 @@ export function ImportMusic({ label = "Añadir música", variant = "primary", cl
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
-    if (files && files.length > 0) void importFiles(files);
+    if (files && files.length > 0) void importFiles(Array.from(files));
     event.target.value = "";
   };
 
@@ -26,7 +26,7 @@ export function ImportMusic({ label = "Añadir música", variant = "primary", cl
       <input
         ref={inputRef}
         type="file"
-        accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.aiff"
+        accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.aiff,.aif"
         multiple
         className="hidden"
         onChange={onChange}

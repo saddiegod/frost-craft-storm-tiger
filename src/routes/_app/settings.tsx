@@ -4,7 +4,7 @@ import { ImportMusic } from "@/components/import-music";
 import { Button } from "@/components/ui/button";
 import { useLibraryStore } from "@/lib/store/library-store";
 import { EQ_PRESETS, type EqPresetId } from "@/lib/music/types";
-import { BACKGROUND_AUDIO_NOTES, SHARE_INTAKE_NOTES } from "@/lib/music/future";
+import { supportsEqualizer } from "@/lib/music/audio-engine";
 import { formatBytes, cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/settings")({
@@ -14,14 +14,14 @@ export const Route = createFileRoute("/_app/settings")({
 function SettingsPage() {
   const tracks = useLibraryStore((s) => s.tracks);
   const settings = useLibraryStore((s) => s.settings);
+  const setCrossfade = useLibraryStore((s) => s.setCrossfade);
   const setEq = useLibraryStore((s) => s.setEq);
   const setShowEq = useLibraryStore((s) => s.setShowEq);
-  const loadDemos = useLibraryStore((s) => s.loadDemos);
   const bytes = tracks.reduce((sum, t) => sum + t.size, 0);
 
   return (
     <div className="pb-10">
-      <PageHeader kicker="SHINE 1" title="Ajustes" />
+      <PageHeader kicker="Storm" title="Ajustes" />
       <div className="px-5 space-y-8">
         <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Biblioteca</h2>
@@ -33,13 +33,10 @@ function SettingsPage() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <ImportMusic variant="subtle" />
-            <Button variant="ghost" onClick={() => void loadDemos()}>
-              Piezas de demostración
-            </Button>
           </div>
         </section>
 
-        <section>
+        {supportsEqualizer() ? <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Audio</h2>
           <p className="mb-3 text-sm text-muted">Preset de ecualizador. El procesamiento usa Web Audio en este dispositivo.</p>
           <div className="flex flex-wrap gap-2">
@@ -57,21 +54,28 @@ function SettingsPage() {
               </button>
             ))}
           </div>
+          <label className="mt-4 flex items-center justify-between gap-3 text-sm">
+            Transición entre canciones
+            <select className="storm-chip bg-elevated" value={settings.crossfade ?? 0}
+              onChange={(event) => setCrossfade(Number(event.target.value))}>
+              <option value={0}>Desactivada</option>
+              <option value={3}>3 segundos</option>
+              <option value={6}>6 segundos</option>
+            </select>
+          </label>
           <Button variant="ghost" className="mt-2 px-0" onClick={() => setShowEq(true)}>
             Abrir ecualizador
           </Button>
-        </section>
+        </section> : null}
 
         <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Reproducción en segundo plano</h2>
-          <p className="text-sm leading-relaxed text-muted">{BACKGROUND_AUDIO_NOTES.web}</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{BACKGROUND_AUDIO_NOTES.native}</p>
+          <p className="text-sm leading-relaxed text-muted">Safari puede limitar la reproducción y el avance automático con la pantalla bloqueada.</p>
         </section>
 
         <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Compartir desde otras apps</h2>
-          <p className="text-sm leading-relaxed text-muted">{SHARE_INTAKE_NOTES.web}</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{SHARE_INTAKE_NOTES.native}</p>
+          <p className="text-sm leading-relaxed text-muted">Usa Añadir música para seleccionar archivos guardados en el iPhone.</p>
         </section>
 
         <section>
@@ -82,13 +86,6 @@ function SettingsPage() {
           </p>
         </section>
 
-        <section>
-          <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Acento</h2>
-          <p className="text-sm text-muted">
-            El acento actual es moonlight. En una siguiente versión podrás cambiar la paleta sin reconstruir la app:
-            el color vive en tokens CSS (`--color-accent`).
-          </p>
-        </section>
       </div>
     </div>
   );

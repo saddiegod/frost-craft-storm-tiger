@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 .project_id
 .github_repo
 .env
@@ -7,3 +7,10 @@ node_modules/
 dist
 ios/App/App/public
 android/app/src/main/assets/public
+
+/.vercel/
+/.openai/
+/.output/
+/coverage/
+*.local
+.DS_Store

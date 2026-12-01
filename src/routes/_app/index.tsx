@@ -1,13 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Heart } from "lucide-react";
+import { Heart, Send, Settings, Play, Library, ListMusic } from "lucide-react";
 import { AlbumCard } from "@/components/album-card";
-import { EmptyState } from "@/components/empty-state";
+import { ListeningRoom } from "@/components/listening-room";
 import { ImportMusic } from "@/components/import-music";
-import { PageHeader } from "@/components/page-header";
-import { TrackRow } from "@/components/track-row";
-import { Button } from "@/components/ui/button";
-import { groupAlbums, recommend } from "@/lib/music/library";
+import { CoverArt } from "@/components/cover-art";
+import { groupAlbums } from "@/lib/music/library";
 import { useLibraryStore } from "@/lib/store/library-store";
 import { greetingForHour } from "@/lib/utils";
 
@@ -17,8 +15,6 @@ export const Route = createFileRoute("/_app/")({
 
 function HomePage() {
   const tracks = useLibraryStore((s) => s.tracks);
-  const loadDemos = useLibraryStore((s) => s.loadDemos);
-  const importing = useLibraryStore((s) => s.importing);
   const [kicker, setKicker] = useState("Hoy");
 
   useEffect(() => {
@@ -30,39 +26,61 @@ function HomePage() {
     .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))
     .slice(0, 12);
   const recentAlbums = groupAlbums(recentPlayed.length ? recentPlayed : tracks).slice(0, 10);
-  const favorites = tracks.filter((t) => t.favorite).slice(0, 8);
   const added = [...tracks].sort((a, b) => b.addedAt - a.addedAt).slice(0, 8);
-  const forYou = recommend(tracks, 8);
-  const ids = tracks.map((t) => t.id);
-
-  if (tracks.length === 0) {
-    return (
-      <div className="px-5">
-        <PageHeader kicker="SHINE" title="Inicio" />
-        <EmptyState
-          title="Tu biblioteca está esperando."
-          body="Importa los archivos que ya tienes en tu teléfono. Nada se sube a ningún servidor."
-          action={
-            <div className="flex flex-col items-start gap-3">
-              <ImportMusic />
-              <Button variant="ghost" disabled={importing} onClick={() => void loadDemos()}>
-                Explorar con piezas de demostración
-              </Button>
-            </div>
-          }
-        />
-      </div>
-    );
-  }
+  const currentId = useLibraryStore((s) => s.currentId);
+  const resume = tracks.find((track) => track.id === currentId) ?? recentPlayed[0];
+  const continueListening = () => {
+    if (!resume) return;
+    const state = useLibraryStore.getState();
+    if (resume.id !== state.currentId) void state.playTrack(resume.id);
+    else if (!state.isPlaying) void state.togglePlay();
+    state.openPlayer();
+  };
 
   return (
     <div className="pb-8">
-      <PageHeader kicker={kicker} title="SHINE 1" action={<ImportMusic variant="subtle" label="Añadir" />} />
-
+      <header className="storm-home px-5 pb-6 pt-[max(24px,env(safe-area-inset-top))]">
+        <div className="flex items-center justify-between gap-3">
+          <p className="storm-kicker">{kicker}</p>
+          <div className="flex items-center gap-2">
+            <ImportMusic variant="primary" label="Añadir música" />
+            <Link to="/settings" aria-label="Ajustes" className="grid size-11 place-items-center rounded-full bg-white/10"><Settings className="size-5" /></Link>
+          </div>
+        </div>
+        <h1 className="storm-wordmark">Storm</h1>
+        <p className="mt-2 text-sm text-muted">
+          {tracks.length ? `${tracks.length} ${tracks.length === 1 ? "canción" : "canciones"} en tu biblioteca` : "Tu biblioteca empieza con el primer archivo."}
+        </p>
+        <details className="storm-import mt-5">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium">
+            <Send className="size-4 text-accent" /> Importar desde Telegram
+          </summary>
+          <div className="px-3 pb-3">
+            <p className="text-sm leading-relaxed text-muted">Guarda el audio en Archivos desde el menú Compartir de Telegram. Vuelve a Storm, toca Añadir música y selecciónalo en Recientes. Puedes seleccionar varios archivos juntos.</p>
+            <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent" href="https://t.me/DeezLoadApp" target="_blank" rel="noopener noreferrer">Abrir DeezLoad en Telegram</a>
+          </div>
+        </details>
+      </header>
+      {resume && <button type="button" onClick={continueListening} className="storm-resume mx-5 mt-5 flex items-center gap-4 rounded-3xl text-left">
+        <CoverArt track={resume} size="lg" className="shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="storm-kicker block">Continuar escuchando</span>
+          <span className="mt-1 block truncate text-xl font-semibold">{resume.title}</span>
+          <span className="block truncate text-sm text-muted">{resume.artist}</span>
+        </span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-black"><Play className="size-5 fill-current" /></span>
+      </button>}
+      <div className="mx-5 mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <Link to="/library" className="storm-shortcut"><Library className="size-4 text-accent" /> Biblioteca</Link>
+        <Link to="/playlists/$id" params={{ id: "smart_favorites" }} className="storm-shortcut"><Heart className="size-4 text-accent" /> Favoritos</Link>
+        <Link to="/playlists" className="storm-shortcut"><ListMusic className="size-4 text-accent" /> Playlists</Link>
+      </div>
+      <ListeningRoom tracks={tracks} />
+      {tracks.length > 0 && <>
       {recentAlbums.length > 0 ? (
         <section className="mt-2">
           <div className="mb-3 px-5">
-            <h2 className="font-display text-xl text-fg">Escuchado recientemente</h2>
+            <h2 className="font-display text-xl text-fg">{recentPlayed.length ? "Escuchado recientemente" : "Tus álbumes"}</h2>
           </div>
           <div className="hide-scroll flex gap-3 overflow-x-auto px-5">
             {recentAlbums.map((album) => (
@@ -72,53 +90,17 @@ function HomePage() {
         </section>
       ) : null}
 
-      <section className="mt-8 px-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-xl text-fg">Tus canciones</h2>
-          <Link to="/library" className="text-xs text-muted">
-            Ver todo
-          </Link>
-        </div>
-        <div>
-          {tracks.slice(0, 6).map((track) => (
-            <TrackRow key={track.id} track={track} queue={ids} showAlbum />
-          ))}
+      <section className="mt-7">
+        <h2 className="mb-3 px-5 font-display text-xl">Añadido recientemente</h2>
+        <div className="hide-scroll flex gap-3 overflow-x-auto px-5 pb-2">
+          {added.map((track) => <button type="button" key={track.id} className="w-32 shrink-0 text-left" onClick={() => void useLibraryStore.getState().playTrack(track.id, added.map((t) => t.id))}>
+            <CoverArt track={track} size="hero" />
+            <span className="mt-2 block truncate text-sm font-semibold">{track.title}</span>
+            <span className="block truncate text-xs text-muted">{track.artist}</span>
+          </button>)}
         </div>
       </section>
-
-      <section className="mt-8 px-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 font-display text-xl text-fg">
-            <Heart className="size-4 text-heart" />
-            Favoritos
-          </h2>
-          <Link to="/playlists/$id" params={{ id: "smart_favorites" }} className="text-xs text-muted">
-            Ver todo
-          </Link>
-        </div>
-        {favorites.length === 0 ? (
-          <p className="text-sm text-muted">Marca canciones con el corazón para verlas aquí.</p>
-        ) : (
-          favorites.map((track) => <TrackRow key={track.id} track={track} queue={favorites.map((t) => t.id)} />)
-        )}
-      </section>
-
-      <section className="mt-8 px-5">
-        <h2 className="mb-3 font-display text-xl text-fg">Añadido recientemente</h2>
-        {added.map((track) => (
-          <TrackRow key={track.id} track={track} queue={added.map((t) => t.id)} showAlbum />
-        ))}
-      </section>
-
-      {forYou.length > 0 ? (
-        <section className="mt-8 px-5">
-          <h2 className="mb-3 font-display text-xl text-fg">Para ti</h2>
-          <p className="mb-3 text-xs text-muted">Basado en favoritos, historial y reproducciones de esta biblioteca.</p>
-          {forYou.map((track) => (
-            <TrackRow key={track.id} track={track} queue={forYou.map((t) => t.id)} showAlbum />
-          ))}
-        </section>
-      ) : null}
+      </>}
     </div>
   );
 }

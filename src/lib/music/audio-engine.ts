@@ -1,4 +1,6 @@
-import { EQ_BANDS, EQ_PRESETS, type EqPresetId } from "./types";
+import { EQ_BANDS, EQ_PRESETS, type EqPresetId } from "./types.ts";
+
+type Deck = { audio: HTMLAudioElement; source: MediaElementAudioSourceNode; fade: GainNode; url?: string };
 
 type EngineCallbacks = {
   onTime: (current: number, duration: number) => void;
@@ -8,12 +10,23 @@ type EngineCallbacks = {
   onError: (message: string) => void;
 };
 
-class AudioEngine {
+// iOS can suspend a Web Audio graph even when an audio element could keep playing.
+export function supportsEqualizer(): boolean {
+  return typeof window !== "undefined" && !!window.AudioContext &&
+    !(/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+}
+
+export class AudioEngine {
   private audio: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
-  private source: MediaElementAudioSourceNode | null = null;
+  private deck: Deck | null = null;
+  private outgoing: Deck | null = null;
+  private fadeTimer: ReturnType<typeof setTimeout> | undefined;
   private filters: BiquadFilterNode[] = [];
   private gain: GainNode | null = null;
+  private loadVersion = 0;
+  private resumeAt = 0;
   private objectUrl: string | null = null;
   private graphReady = false;
   private callbacks: EngineCallbacks | null = null;
@@ -27,24 +40,36 @@ class AudioEngine {
 
   private ensureAudio(): HTMLAudioElement {
     if (this.audio) return this.audio;
+    this.audio = this.createAudio();
+    return this.audio;
+  }
+
+  private createAudio(): HTMLAudioElement {
     const audio = document.createElement("audio");
     audio.preload = "auto";
     audio.setAttribute("playsinline", "true");
     audio.setAttribute("webkit-playsinline", "true");
     audio.crossOrigin = "anonymous";
     audio.addEventListener("timeupdate", () => {
-      this.callbacks?.onTime(audio.currentTime, audio.duration || 0);
+      if (this.audio === audio) this.callbacks?.onTime(audio.currentTime, this.duration());
     });
-    audio.addEventListener("loadedmetadata", () => {
-      this.callbacks?.onTime(audio.currentTime, audio.duration || 0);
-    });
-    audio.addEventListener("ended", () => this.callbacks?.onEnded());
-    audio.addEventListener("play", () => this.callbacks?.onPlay());
-    audio.addEventListener("pause", () => this.callbacks?.onPause());
+    const syncMetadata = () => {
+      if (this.audio !== audio || audio.readyState < 1) return;
+      if (this.resumeAt && this.duration()) {
+        const time = this.resumeAt;
+        this.resumeAt = 0;
+        this.seek(time);
+      }
+      if (this.audio === audio) this.callbacks?.onTime(audio.currentTime, this.duration());
+    };
+    audio.addEventListener("loadedmetadata", syncMetadata);
+    audio.addEventListener("durationchange", syncMetadata);
+    audio.addEventListener("ended", () => { if (this.audio === audio) this.callbacks?.onEnded(); });
+    audio.addEventListener("play", () => { if (this.audio === audio) this.callbacks?.onPlay(); });
+    audio.addEventListener("pause", () => { if (this.audio === audio) this.callbacks?.onPause(); });
     audio.addEventListener("error", () => {
-      this.callbacks?.onError("No se pudo reproducir este archivo.");
+      if (this.audio === audio) this.callbacks?.onError("No se pudo reproducir este archivo.");
     });
-    this.audio = audio;
     return audio;
   }
 
@@ -57,7 +82,7 @@ class AudioEngine {
     try {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new Ctx();
-      const source = ctx.createMediaElementSource(audio);
+
       const gain = ctx.createGain();
       gain.gain.value = this.volume;
       const filters = EQ_BANDS.map((freq, i) => {
@@ -68,14 +93,15 @@ class AudioEngine {
         filter.gain.value = this.gains[i] ?? 0;
         return filter;
       });
-      source.connect(filters[0]!);
+
       for (let i = 0; i < filters.length - 1; i += 1) {
         filters[i]!.connect(filters[i + 1]!);
       }
       filters[filters.length - 1]!.connect(gain);
       gain.connect(ctx.destination);
       this.ctx = ctx;
-      this.source = source;
+      this.deck = this.connectDeck(audio, ctx, filters[0]!);
+      audio.volume = 1;
       this.gain = gain;
       this.filters = filters;
       this.graphReady = true;
@@ -85,43 +111,109 @@ class AudioEngine {
     }
   }
 
+  private connectDeck(audio: HTMLAudioElement, ctx: AudioContext, filter: AudioNode): Deck {
+    const source = ctx.createMediaElementSource(audio);
+    const fade = ctx.createGain();
+    source.connect(fade).connect(filter);
+    return { audio, source, fade };
+  }
+
+  private releaseDeck(deck: Deck) {
+    deck.audio.pause();
+    deck.audio.removeAttribute("src");
+    deck.audio.load();
+    deck.source.disconnect();
+    deck.fade.disconnect();
+    if (deck.url) URL.revokeObjectURL(deck.url);
+  }
+
+  private clearFade() {
+    clearTimeout(this.fadeTimer);
+    if (this.outgoing) this.releaseDeck(this.outgoing);
+    this.outgoing = null;
+    if (this.deck && this.ctx) {
+      this.deck.fade.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.deck.fade.gain.setValueAtTime(1, this.ctx.currentTime);
+    }
+  }
+
+  async crossfade(blob: Blob, seconds: number, isCurrent: () => boolean): Promise<boolean> {
+    const ctx = this.ctx;
+    const old = this.deck;
+    const input = this.filters[0];
+    if (!ctx || !old || !input || ctx.state !== "running" || old.audio.paused || this.outgoing) return false;
+    const version = this.loadVersion;
+    const audio = this.createAudio();
+    const incoming = this.connectDeck(audio, ctx, input);
+    incoming.fade.gain.value = 0;
+    incoming.url = URL.createObjectURL(blob);
+    audio.src = incoming.url;
+    audio.playbackRate = old.audio.playbackRate;
+    try { await audio.play(); } catch { this.releaseDeck(incoming); return false; }
+    if (!isCurrent() || version !== this.loadVersion || old.audio.paused) {
+      this.releaseDeck(incoming);
+      return false;
+    }
+    old.url = this.objectUrl ?? undefined;
+    this.objectUrl = incoming.url;
+    this.loadVersion += 1;
+    this.resumeAt = 0;
+    this.audio = audio;
+    this.deck = incoming;
+    this.outgoing = old;
+    const start = ctx.currentTime;
+    const remaining = (old.audio.duration - old.audio.currentTime) / old.audio.playbackRate;
+    const end = start + Math.max(.05, Math.min(seconds, remaining));
+    old.fade.gain.setValueAtTime(1, start);
+    old.fade.gain.linearRampToValueAtTime(0, end);
+    incoming.fade.gain.setValueAtTime(0, start);
+    incoming.fade.gain.linearRampToValueAtTime(1, end);
+    this.fadeTimer = setTimeout(() => this.clearFade(), (end - start) * 1000 + 30);
+    return true;
+  }
+
   get element(): HTMLAudioElement {
     return this.ensureAudio();
   }
 
-  async load(blob: Blob, startAt = 0) {
+  load(blob: Blob, startAt = 0) {
+    this.clearFade();
     const audio = this.ensureAudio();
-    if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
+    this.loadVersion += 1;
+    this.resumeAt = Number.isFinite(startAt) && startAt > 0 ? startAt : 0;
+    const previousUrl = this.objectUrl;
     this.objectUrl = URL.createObjectURL(blob);
     audio.src = this.objectUrl;
-    if (startAt > 0) {
-      const seek = () => {
-        audio.currentTime = startAt;
-        audio.removeEventListener("loadedmetadata", seek);
-      };
-      audio.addEventListener("loadedmetadata", seek);
-    }
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
     audio.load();
   }
 
   async play() {
     const audio = this.ensureAudio();
-    await this.ensureGraph();
+    const version = this.loadVersion;
+    if (supportsEqualizer()) void this.ensureGraph();
     try {
       await audio.play();
+      return version === this.loadVersion && !audio.paused;
     } catch (error) {
+      if (version !== this.loadVersion) return false;
       const message = error instanceof Error ? error.message : "No se pudo iniciar la reproducción";
       this.callbacks?.onError(message);
+      return false;
     }
   }
 
   pause() {
+    this.clearFade();
     this.audio?.pause();
   }
 
   seek(seconds: number) {
-    if (!this.audio) return;
-    this.audio.currentTime = Math.max(0, seconds);
+    const duration = this.duration();
+    if (!this.audio || !duration || !Number.isFinite(seconds)) return undefined;
+    const time = Math.min(duration, Math.max(0, seconds));
+    this.clearFade();
+    try { this.audio.currentTime = time; return time; } catch { return undefined; }
   }
 
   setVolume(value: number) {
@@ -137,12 +229,17 @@ class AudioEngine {
     });
   }
 
+  setSpeed(speed: number) {
+    if (Number.isFinite(speed)) this.ensureAudio().playbackRate = Math.min(2, Math.max(0.5, speed));
+  }
+
   currentTime(): number {
     return this.audio?.currentTime ?? 0;
   }
 
   duration(): number {
-    return this.audio?.duration ?? 0;
+    const duration = this.audio?.duration ?? 0;
+    return Number.isFinite(duration) && duration > 0 ? duration : 0;
   }
 
   hasGraph(): boolean {

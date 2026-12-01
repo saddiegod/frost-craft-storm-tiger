@@ -22,7 +22,7 @@ const sizes = {
 
 export function CoverArt({ track, size = "sm", spinning, className, rounded = "rounded-md" }: Props) {
   const [src, setSrc] = useState<string | null>(null);
-  const seed = `${track?.artist ?? "shine"}::${track?.album ?? "music"}`;
+  const seed = `${track?.artist ?? "storm"}::${track?.album ?? "music"}`;
 
   useEffect(() => {
     let cancelled = false;

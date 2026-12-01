@@ -43,7 +43,10 @@ export type SmartPlaylistKind =
   | "favorites"
   | "recent-added"
   | "most-played"
-  | "recent-played";
+  | "recent-played"
+  | "forgotten"
+  | `genre:${string}`
+  | `year:${number}`;
 
 export type TrackSource = "import" | "demo";
 
@@ -67,6 +70,8 @@ export type Track = {
   favorite: boolean;
   hasCover: boolean;
   lyrics: string | null;
+  waveform?: number[];
+  markers?: number[];
   source: TrackSource;
 };
 
@@ -95,6 +100,8 @@ export type AppSettings = {
   eqGains: number[];
   accent: string;
   reduceMotion: boolean;
+  speed?: number;
+  crossfade?: number;
 };
 
 export type AlbumGroup = {

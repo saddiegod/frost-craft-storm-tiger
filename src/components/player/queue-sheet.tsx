@@ -1,4 +1,5 @@
-import { Play, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { GripVertical, Play, Trash2 } from "lucide-react";
 import { CoverArt } from "@/components/cover-art";
 import { Sheet } from "@/components/ui/sheet";
 import { useLibraryStore } from "@/lib/store/library-store";
@@ -14,6 +15,8 @@ export function QueueSheet() {
   const removeFromQueue = useLibraryStore((s) => s.removeFromQueue);
   const reorderQueue = useLibraryStore((s) => s.reorderQueue);
 
+  const dragging = useRef<number | null>(null);
+  const [dropTarget, setDropTarget] = useState<number | null>(null);
   const now = queue[index] ? tracks.find((t) => t.id === queue[index]) : null;
   const upcoming = queue.slice(index + 1);
 
@@ -42,7 +45,28 @@ export function QueueSheet() {
             if (!track) return null;
             const queueIndex = index + 1 + i;
             return (
-              <li key={`${id}-${queueIndex}`} className="flex items-center gap-2 rounded-md px-1 py-1">
+              <li key={`${id}-${queueIndex}`} data-queue-index={queueIndex} className={cn("flex items-center gap-2 rounded-md px-1 py-1", dropTarget === queueIndex && "bg-accent/20")}>
+                <button type="button" className="grid size-11 shrink-0 touch-none place-items-center text-muted" data-vaul-no-drag
+                  aria-label={`Mover ${track.title}`}
+                  onKeyDown={(event) => {
+                    const to = queueIndex + (event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0);
+                    if (to !== queueIndex && to > index && to < queue.length) {
+                      event.preventDefault();
+                      reorderQueue(queueIndex, to);
+                    }
+                  }}
+                  onPointerDown={(event) => { dragging.current = queueIndex; event.currentTarget.setPointerCapture(event.pointerId); }}
+                  onPointerMove={(event) => {
+                    if (dragging.current === null) return;
+                    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-queue-index]");
+                    setDropTarget(row ? Number(row.dataset.queueIndex) : null);
+                  }}
+                  onPointerCancel={() => { dragging.current = null; setDropTarget(null); }}
+                  onPointerUp={(event) => {
+                    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-queue-index]");
+                    if (dragging.current !== null && row) reorderQueue(dragging.current, Number(row.dataset.queueIndex));
+                    dragging.current = null; setDropTarget(null);
+                  }}><GripVertical className="size-5" /></button>
                 <button
                   type="button"
                   className="min-w-0 flex-1 text-left"

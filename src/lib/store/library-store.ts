@@ -1,3 +1,6 @@
+import { ensureSmartPlaylists, smartTrackIds } from "./smart-playlists";
+import { moveQueueItem, shuffleArray } from "./queue";
+import { loopTarget, readWaveform, type Loop } from "@/lib/music/timeline";
 import { create } from "zustand";
 import { audioEngine } from "@/lib/music/audio-engine";
 import {
@@ -39,6 +42,11 @@ import { syncMediaSession } from "./media-session";
 type ContextTarget = { type: "track"; id: string } | { type: "playlist"; id: string } | null;
 
 type LibraryState = {
+  loop: Loop | null;
+  setCrossfade: (seconds: number) => void;
+  setLoop: (loop: Loop | null) => void;
+  setSpeed: (speed: number) => void;
+  saveMarkers: (id: string, markers: number[]) => Promise<void>;
   hydrated: boolean;
   tracks: Track[];
   playlists: Playlist[];
@@ -72,7 +80,7 @@ type LibraryState = {
   hydrate: () => Promise<void>;
   importFiles: (files: FileList | File[]) => Promise<void>;
   loadDemos: () => Promise<void>;
-  playTrack: (id: string, queue?: string[]) => Promise<void>;
+  playTrack: (id: string, queue?: string[], options?: { repeat?: RepeatMode; index?: number; fade?: number }) => Promise<void>;
   togglePlay: () => Promise<void>;
   next: () => Promise<void>;
   prev: () => Promise<void>;
@@ -86,7 +94,7 @@ type LibraryState = {
   removeFromQueue: (queueIndex: number) => void;
   reorderQueue: (from: number, to: number) => void;
   playFromQueue: (queueIndex: number) => Promise<void>;
-  createPlaylist: (name: string, description?: string) => Promise<string>;
+  createPlaylist: (name: string, description?: string, trackIds?: string[]) => Promise<string>;
   updatePlaylist: (id: string, patch: Partial<Pick<Playlist, "name" | "description" | "trackIds">>) => Promise<void>;
   deletePlaylist: (id: string) => Promise<void>;
   addToPlaylist: (playlistId: string, trackId: string) => Promise<void>;
@@ -111,66 +119,12 @@ type LibraryState = {
   shareTrack: (id: string) => Promise<void>;
 };
 
-const SMART: Array<{ id: string; name: string; description: string; kind: SmartPlaylistKind }> = [
-  { id: "smart_favorites", name: "Favoritos", description: "Canciones que marcaste con corazón.", kind: "favorites" },
-  { id: "smart_recent_added", name: "Añadidas recientemente", description: "Lo último que importaste.", kind: "recent-added" },
-  { id: "smart_most_played", name: "Más reproducidas", description: "Las que más has escuchado.", kind: "most-played" },
-  { id: "smart_recent_played", name: "Reproducidas recientemente", description: "Tu historial cercano.", kind: "recent-played" },
-];
-
 let sleepTimer: number | null = null;
 let persistTimer: number | null = null;
 
-function smartTrackIds(kind: SmartPlaylistKind, tracks: Track[]): string[] {
-  switch (kind) {
-    case "favorites":
-      return tracks.filter((t) => t.favorite).map((t) => t.id);
-    case "recent-added":
-      return [...tracks].sort((a, b) => b.addedAt - a.addedAt).slice(0, 40).map((t) => t.id);
-    case "most-played":
-      return [...tracks]
-        .filter((t) => t.playCount > 0)
-        .sort((a, b) => b.playCount - a.playCount)
-        .slice(0, 40)
-        .map((t) => t.id);
-    case "recent-played":
-      return [...tracks]
-        .filter((t) => t.lastPlayedAt)
-        .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))
-        .slice(0, 40)
-        .map((t) => t.id);
-    default:
-      return [];
-  }
-}
-
-function ensureSmartPlaylists(existing: Playlist[]): Playlist[] {
-  const now = Date.now();
-  const next = [...existing];
-  for (const spec of SMART) {
-    if (!next.some((p) => p.id === spec.id)) {
-      next.push({
-        id: spec.id,
-        name: spec.name,
-        description: spec.description,
-        trackIds: [],
-        createdAt: now,
-        updatedAt: now,
-        smart: spec.kind,
-      });
-    }
-  }
-  return next;
-}
-
-function shuffleArray<T>(items: T[], keepFirst?: T): T[] {
-  const rest = keepFirst ? items.filter((item) => item !== keepFirst) : [...items];
-  for (let i = rest.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [rest[i], rest[j]] = [rest[j]!, rest[i]!];
-  }
-  return keepFirst ? [keepFirst, ...rest] : rest;
-}
+let trackRequest = 0;
+let fading = false;
+let attemptedFadeFor = -1;
 
 function persistSoon(get: () => LibraryState) {
   if (persistTimer) window.clearTimeout(persistTimer);
@@ -191,13 +145,15 @@ function persistSoon(get: () => LibraryState) {
 }
 
 function applyMedia(get: () => LibraryState) {
-  const s = get();
-  const track = s.tracks.find((t) => t.id === s.currentId) ?? null;
+  const { currentId, tracks } = get();
+  const track = tracks.find((t) => t.id === currentId) ?? null;
   void (async () => {
     const cover = track?.hasCover ? await objectUrlForCover(track.id, () => getCover(track.id)) : null;
+    const s = get();
+    if (s.currentId !== currentId) return;
     syncMediaSession(track, s.isPlaying, s.currentTime, s.duration || track?.duration || 0, cover, {
-      play: () => void get().togglePlay(),
-      pause: () => void get().togglePlay(),
+      play: () => { if (!get().isPlaying) void get().togglePlay(); },
+      pause: () => { if (get().isPlaying) void get().togglePlay(); },
       next: () => void get().next(),
       previous: () => void get().prev(),
       seek: (time) => get().seek(time),
@@ -210,6 +166,24 @@ export function useLibrary() {
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
+  loop: null,
+  setLoop: (loop) => set({ loop }),
+  setCrossfade: (seconds) => {
+    set({ settings: { ...get().settings, crossfade: seconds } });
+    persistSoon(get);
+  },
+  setSpeed: (speed) => {
+    audioEngine.setSpeed(speed);
+    set({ settings: { ...get().settings, speed } });
+    persistSoon(get);
+  },
+  saveMarkers: async (id, markers) => {
+    const track = get().tracks.find((entry) => entry.id === id);
+    if (!track) return;
+    const next = { ...track, markers };
+    await putTrack(next);
+    set({ tracks: get().tracks.map((entry) => entry.id === id ? next : entry) });
+  },
   hydrated: false,
   tracks: [],
   playlists: [],
@@ -249,23 +223,39 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     try {
       audioEngine.attach({
       onTime: (current, duration) => {
-        set({ currentTime: current, duration: duration || get().duration });
+        const loop = get().isPlaying ? loopTarget(get().loop, current) : undefined;
+        set({ currentTime: current, duration });
         const { sleepUntil, sleepEndOfTrack, isPlaying } = get();
         if (sleepUntil && Date.now() >= sleepUntil && isPlaying) {
           audioEngine.pause();
           set({ isPlaying: false, sleepUntil: null, sleepEndOfTrack: false, toast: "Temporizador: reproducción detenida" });
+          return;
+        }
+        if (loop !== undefined && !sleepEndOfTrack) get().seek(loop);
+        const state = get();
+        const seconds = state.settings.crossfade ?? 0;
+        const nextIndex = state.index + 1 < state.queue.length ? state.index + 1 : state.repeat === "all" ? 0 : -1;
+        const nextId = state.queue[nextIndex];
+        const remaining = (duration - current) / (state.settings.speed ?? 1);
+        if (seconds && state.isPlaying && !state.loop && !sleepEndOfTrack && state.repeat !== "one" &&
+            nextId && nextId !== state.currentId && remaining > .15 && remaining <= seconds &&
+            audioEngine.hasGraph() && !fading && attemptedFadeFor !== trackRequest) {
+          fading = true;
+          attemptedFadeFor = trackRequest + 1;
+          void state.playTrack(nextId, state.queue, { index: nextIndex, fade: seconds }).finally(() => { fading = false; });
         }
         if (sleepEndOfTrack && duration > 0 && duration - current < 0.35 && isPlaying) {
           // ended handler will pause via sleep flag
         }
       },
       onEnded: () => {
-        const { sleepEndOfTrack, repeat } = get();
+        const { sleepEndOfTrack, repeat, loop } = get();
         if (sleepEndOfTrack) {
           audioEngine.pause();
           set({ isPlaying: false, sleepEndOfTrack: false, toast: "Temporizador: fin de la canción" });
           return;
         }
+        if (loop?.end != null) { get().seek(loop.start); void audioEngine.play(); return; }
         if (repeat === "one") {
           audioEngine.seek(0);
           void audioEngine.play();
@@ -313,10 +303,12 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       hydrated: true,
     });
     if (restored.currentId) {
+      const request = trackRequest;
       const blob = await getAudio(restored.currentId);
-      if (blob) await audioEngine.load(blob, restored.position);
-      const track = tracks.find((t) => t.id === restored.currentId);
-      if (track) set({ duration: track.duration });
+      if (request !== trackRequest) return;
+      if (blob) audioEngine.load(blob, restored.position);
+      audioEngine.setSpeed(nextSettings.speed ?? 1);
+
       applyMedia(get);
     }
     } catch {
@@ -325,6 +317,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   },
 
   importFiles: async (files) => {
+    if (get().importing) return;
     const list = [...files].filter((file) => {
       const isAudioType = typeof file.type === "string" && file.type.startsWith("audio/");
       const isSupportedExt = /\.(mp3|m4a|aac|flac|wav|ogg|opus|aiff|aif)$/i.test(file.name || "");
@@ -367,6 +360,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           favorite: false,
           hasCover: Boolean(meta.cover),
           lyrics: null,
+          waveform: await readWaveform(file, meta.duration),
           source: "import",
         };
         await putAudio(id, file);
@@ -374,7 +368,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         await putTrack(track);
         added.push(track);
       } catch (e) {
-        console.warn(`SHINE: No se pudo importar ${file.name}`, e);
+        console.warn(`Storm: No se pudo importar ${file.name}`, e);
         failedCount += 1;
       }
       set({ importProgress: { done: i + 1, total: list.length } });
@@ -417,7 +411,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         format: "wav",
         mimeType: "audio/wav",
         size: blob.size,
-        folder: "Demos SHINE",
+        folder: "Demos Storm",
         fileName: `${spec.title}.wav`,
         addedAt: Date.now() - (DEMO_SPECS.length - i) * 1000,
         playCount: 0,
@@ -438,40 +432,45 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     set({
       tracks: [...added, ...get().tracks],
       importing: false,
-      toast: "Seis piezas originales añadidas para explorar SHINE",
+      toast: "Seis piezas originales añadidas para explorar Storm",
     });
   },
 
-  playTrack: async (id, queue) => {
+  playTrack: async (id, queue, options) => {
+    const request = ++trackRequest;
     const state = get();
     const track = state.tracks.find((t) => t.id === id);
     if (!track) return;
     const baseQueue = queue && queue.length > 0 ? queue : state.tracks.map((t) => t.id);
     const ordered = queue && queue.length > 0 ? baseQueue : state.shuffle ? shuffleArray(baseQueue, id) : baseQueue;
-    const index = Math.max(0, ordered.indexOf(id));
-    const blob = await getAudio(id);
+    const index = options?.index ?? Math.max(0, ordered.indexOf(id));
+    const blob = await getAudio(id).catch(() => undefined);
+    if (request !== trackRequest) return;
     if (!blob) {
       set({ toast: "No se encontró el archivo de audio" });
       return;
     }
-    await audioEngine.load(blob, 0);
-    audioEngine.setVolume(state.volume);
-    await audioEngine.play();
-    const nextTrack: Track = {
-      ...track,
-      playCount: track.playCount + 1,
-      lastPlayedAt: Date.now(),
-    };
-    await putTrack(nextTrack);
+    const fade = options?.fade;
+    const changed = fade ? await audioEngine.crossfade(blob, fade,
+      () => request === trackRequest && get().queue === state.queue && get().isPlaying && !get().loop &&
+        !get().sleepEndOfTrack && get().repeat !== "one" && Boolean(get().settings.crossfade)) : false;
+    if (request !== trackRequest) return;
+    if (fade && !changed) return;
+    if (!changed) audioEngine.load(blob, 0);
     set({
-      currentId: id,
-      queue: ordered,
-      index,
-      isPlaying: true,
-      currentTime: 0,
-      duration: track.duration,
-      tracks: state.tracks.map((t) => (t.id === id ? nextTrack : t)),
+      currentId: id, queue: ordered, index, repeat: options?.repeat ?? get().repeat,
+      isPlaying: changed, currentTime: changed ? audioEngine.currentTime() : 0, duration: changed ? audioEngine.duration() : 0, loop: null,
     });
+    audioEngine.setVolume(get().volume);
+    audioEngine.setSpeed(get().settings.speed ?? 1);
+    const playing = changed || await audioEngine.play();
+    if (request !== trackRequest) return;
+    const latest = get().tracks.find((entry) => entry.id === id);
+    if (playing && latest) {
+      const nextTrack = { ...latest, playCount: latest.playCount + 1, lastPlayedAt: Date.now() };
+      set({ tracks: get().tracks.map((entry) => entry.id === id ? nextTrack : entry) });
+      void putTrack(nextTrack).catch(() => set({ toast: "No se pudo guardar el historial" }));
+    }
     persistSoon(get);
     applyMedia(get);
   },
@@ -487,8 +486,10 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       audioEngine.pause();
       set({ isPlaying: false });
     } else {
-      await audioEngine.play();
-      set({ isPlaying: true });
+      const request = trackRequest;
+      const playing = await audioEngine.play();
+      if (request !== trackRequest) return;
+      set({ isPlaying: playing });
     }
     persistSoon(get);
     applyMedia(get);
@@ -507,23 +508,24 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       }
     }
     const id = queue[nextIndex] ?? currentId;
-    if (id) await get().playTrack(id, queue);
+    if (id) await get().playTrack(id, queue, { index: nextIndex });
   },
 
   prev: async () => {
-    const { queue, index, currentTime, currentId } = get();
-    if (currentTime > 3) {
+    const { queue, index, currentId, repeat } = get();
+    if (index <= 0 && repeat !== "all") {
       get().seek(0);
       return;
     }
-    const prevIndex = index <= 0 ? 0 : index - 1;
+    const prevIndex = index <= 0 ? queue.length - 1 : index - 1;
     const id = queue[prevIndex] ?? currentId;
-    if (id) await get().playTrack(id, queue);
+    if (id) await get().playTrack(id, queue, { index: prevIndex });
   },
 
   seek: (time) => {
-    audioEngine.seek(time);
-    set({ currentTime: time });
+    const accepted = audioEngine.seek(time);
+    if (accepted === undefined) return;
+    set({ currentTime: accepted });
     persistSoon(get);
   },
 
@@ -554,6 +556,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const track = get().tracks.find((t) => t.id === id);
     if (!track) return;
     const next = { ...track, favorite: !track.favorite };
+    navigator.vibrate?.(12);
     await putTrack(next);
     set({
       tracks: get().tracks.map((t) => (t.id === id ? next : t)),
@@ -566,11 +569,14 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const queue = [...get().queue];
     if (queue.length === 0 && get().currentId) queue.push(get().currentId!);
     queue.push(id);
+    navigator.vibrate?.(12);
     set({ queue, toast: "Añadida a la cola" });
     persistSoon(get);
   },
 
   playNext: (id) => {
+    if (!get().tracks.some((track) => track.id === id)) return;
+    navigator.vibrate?.(12);
     const { queue, index, currentId } = get();
     const nextQueue = [...queue];
     if (nextQueue.length === 0 && currentId) nextQueue.push(currentId);
@@ -589,28 +595,25 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   },
 
   reorderQueue: (from, to) => {
-    const queue = [...get().queue];
-    const [item] = queue.splice(from, 1);
-    if (!item) return;
-    queue.splice(to, 0, item);
-    const currentId = get().currentId;
-    const index = currentId ? Math.max(0, queue.indexOf(currentId)) : 0;
-    set({ queue, index });
+    const { queue, index } = get();
+    const next = moveQueueItem(queue, index, from, to);
+    if (!next) return;
+    set(next);
     persistSoon(get);
   },
 
   playFromQueue: async (queueIndex) => {
     const id = get().queue[queueIndex];
-    if (id) await get().playTrack(id, get().queue);
+    if (id) await get().playTrack(id, get().queue, { index: queueIndex });
   },
 
-  createPlaylist: async (name, description = "") => {
+  createPlaylist: async (name, description = "", trackIds = []) => {
     const id = uniqueId("pl");
     const playlist: Playlist = {
       id,
       name: name.trim() || "Nueva playlist",
       description: description.trim(),
-      trackIds: [],
+      trackIds: [...new Set(trackIds)].filter((id) => get().tracks.some((track) => track.id === id)),
       createdAt: Date.now(),
       updatedAt: Date.now(),
       smart: null,
@@ -749,7 +752,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const text = `${track.title} — ${track.artist}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: track.title, text: `${text} · SHINE Music` });
+        await navigator.share({ title: track.title, text: `${text} · Storm` });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(text);
         set({ toast: "Copiado al portapapeles" });

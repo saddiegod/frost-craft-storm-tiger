@@ -1,3 +1,4 @@
+import { categorizedPlaylists } from "@/lib/store/smart-playlists";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Play, Shuffle, Trash2 } from "lucide-react";
@@ -23,7 +24,7 @@ function PlaylistDetail() {
   const removeFromPlaylist = useLibraryStore((s) => s.removeFromPlaylist);
   const reorderPlaylist = useLibraryStore((s) => s.reorderPlaylist);
   const navigate = useNavigate();
-  const playlist = playlists.find((p) => p.id === id);
+  const playlist = playlists.find((p) => p.id === id) ?? categorizedPlaylists(tracks).find((p) => p.id === id);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(playlist?.name ?? "");
   const [description, setDescription] = useState(playlist?.description ?? "");

@@ -23,6 +23,8 @@ export function syncMediaSession(
     session.metadata = null;
     return;
   }
+  // Register the transport commands before publishing artwork and position.
+  bindTransport(session, handlers);
   const artworkSrc = coverUrl || cachedGenerativeCover(`${track.artist}::${track.album}`);
   session.metadata = new MediaMetadata({
     title: track.title,
@@ -44,7 +46,10 @@ export function syncMediaSession(
   } catch {
     // Safari can throw if duration is 0
   }
-  const bind = (action: MediaSessionAction, fn: () => void) => {
+}
+
+function bindTransport(session: MediaSession, handlers: Handlers) {
+  const bind = (action: MediaSessionAction, fn: (() => void) | null) => {
     try {
       session.setActionHandler(action, fn);
     } catch {
@@ -55,8 +60,8 @@ export function syncMediaSession(
   bind("pause", handlers.pause);
   bind("previoustrack", handlers.previous);
   bind("nexttrack", handlers.next);
-  bind("seekbackward", () => handlers.seek(Math.max(0, position - 10)));
-  bind("seekforward", () => handlers.seek(position + 10));
+  bind("seekbackward", null);
+  bind("seekforward", null);
   try {
     session.setActionHandler("seekto", (details) => {
       if (typeof details.seekTime === "number") handlers.seek(details.seekTime);
