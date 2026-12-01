@@ -31,4 +31,6 @@ Vite genera el sitio estático en `dist/`. Para probar la compilación local, ej
 
 Safari decide qué controles aparecen en la pantalla de bloqueo y puede suspender la app web en segundo plano. Storm usa un elemento de audio directo en iOS para favorecer la reproducción en segundo plano. La forma de onda se genera localmente para las pistas compatibles de hasta diez minutos y 24 MB. El control de progreso sigue funcionando sin forma de onda.
 
+La transición por superposición se puede activar en Ajustes en navegadores con Web Audio compatibles. iOS usa el reproductor directo. No se garantiza la reproducción gapless sin superposición.
+
 El módulo WebRTC experimental carece de interfaz y requiere un servicio de señalización. «Escuchar juntos» no está activo. Exponerlo requeriría una pista disponible localmente en ambos dispositivos y una decisión sobre dónde operar el servicio de señalización.
