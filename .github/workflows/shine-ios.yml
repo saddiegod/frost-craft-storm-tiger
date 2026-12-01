@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +33,21 @@ jobs:
           test -x "$app/SHINE"
           /usr/libexec/PlistBuddy -c 'Print :UIBackgroundModes:0' "$app/Info.plist" | grep -Fx audio
           ditto -c -k --keepParent "$RUNNER_TEMP/SHINE.xcarchive" "$RUNNER_TEMP/SHINE-iOS-Release-unsigned.zip"
+      - name: Package unsigned IPA for Windows signing
+        run: |
+          app="$RUNNER_TEMP/SHINE.xcarchive/Products/Applications/SHINE.app"
+          staging="$(mktemp -d "$RUNNER_TEMP/shine-ipa.XXXXXX")"
+          mkdir "$staging/Payload"
+          ditto "$app" "$staging/Payload/SHINE.app"
+          ditto -c -k --keepParent "$staging/Payload" "$RUNNER_TEMP/SHINE.ipa"
+          unzip -tq "$RUNNER_TEMP/SHINE.ipa"
+          unzip -Z1 "$RUNNER_TEMP/SHINE.ipa" | grep -Fx 'Payload/SHINE.app/SHINE'
+      - name: Save IPA for Windows signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHINE-IPA-unsigned
+          path: ${{ runner.temp }}/SHINE.ipa
+          if-no-files-found: error
       - name: Save Release archive
         uses: actions/upload-artifact@v4
         with:
