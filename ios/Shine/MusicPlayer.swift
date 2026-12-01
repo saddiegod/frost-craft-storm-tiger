@@ -69,7 +69,7 @@ final class MusicPlayer: ObservableObject {
             queue = session.queue
             loadCurrent(at: session.position, play: false, persist: false)
         } catch {
-            error = "No se pudo recuperar la última reproducción. \(error.localizedDescription)"
+            self.error = "No se pudo recuperar la última reproducción. \(error.localizedDescription)"
         }
     }
 
@@ -393,7 +393,7 @@ final class MusicPlayer: ObservableObject {
         case .began:
             let rawReason = notification.userInfo?[AVAudioSessionInterruptionReasonKey] as? UInt
             let reason = rawReason.flatMap(AVAudioSession.InterruptionReason.init(rawValue:))
-            if reason == .sceneWasBackgrounded || reason == .routeDisconnected || reason == .appWasSuspended {
+            if reason == .routeDisconnected || reason == .appWasSuspended {
                 isInterrupted = false
                 activated = false
                 pause()
