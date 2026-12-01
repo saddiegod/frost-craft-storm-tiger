@@ -134,7 +134,7 @@ actor ImportService {
                 kCGImageSourceThumbnailMaxPixelSize: 768
               ] as CFDictionary) else { return nil }
         let output = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(output, "public.jpeg" as CFString, 1, nil) else {
+        guard let destination = CGImageDestinationCreateWithData(output as CFMutableData, "public.jpeg" as CFString, 1, nil) else {
             return nil
         }
         CGImageDestinationAddImage(destination, thumbnail, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
