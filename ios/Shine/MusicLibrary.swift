@@ -15,7 +15,7 @@ final class MusicLibrary: ObservableObject {
     private let importer: ImportService
     private var byID: [UUID: Track] = [:]
     private static let covers = NSCache<NSString, UIImage>()
-    private let missingArt = UIImage()
+    private static let missingArt = UIImage()
 
     init(disk: LibraryDisk) {
         self.disk = disk
@@ -42,10 +42,10 @@ final class MusicLibrary: ObservableObject {
 
     func cover(_ id: UUID) -> UIImage? {
         let key = disk.artwork(id).path as NSString
-        if let cached = Self.covers.object(forKey: key) { return cached === missingArt ? nil : cached }
+        if let cached = Self.covers.object(forKey: key) { return cached === Self.missingArt ? nil : cached }
         let image = UIImage(contentsOfFile: key as String)
         let cost = image.map { Int($0.size.width * $0.size.height * 4) } ?? 1
-        Self.covers.setObject(image ?? missingArt, forKey: key, cost: cost)
+        Self.covers.setObject(image ?? Self.missingArt, forKey: key, cost: cost)
         return image
     }
 

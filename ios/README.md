@@ -4,12 +4,12 @@ Reproductor local gratuito para iPhone con iOS 17 o posterior. Importa desde Arc
 
 ## Instalar
 
-- **Probar gratis en tu iPhone.** Abre `Shine.xcodeproj` en Xcode en un Mac. En **SHINE → Signing & Capabilities**, elige tu Apple Account como equipo personal, conecta tu iPhone, selecciónalo como destino y pulsa **Run**. Habilita Developer Mode si el sistema lo solicita. Apple caduca el perfil del equipo personal a los siete días. Usa el mismo identificador y equipo al actualizar.
+- **Probar gratis en tu iPhone.** Abre `Shine.xcodeproj` en Xcode en un Mac. En **SHINE → Signing & Capabilities**, elige tu Apple Account como equipo personal, conecta tu iPhone, selecciónalo como destino y pulsa **Run**. Habilita Developer Mode si el sistema lo solicita. Apple caduca el perfil del equipo personal a los siete días. Usa el mismo identificador y equipo al actualizar. Ejecutar de nuevo desde Xcode evita borrar la biblioteca al renovar la firma.
 - **Compartir una beta.** TestFlight requiere Apple Developer Program y App Store Connect. Los amigos pueden instalar con una invitación de TestFlight. Cada compilación caduca a los 90 días. La primera distribución a testers externos puede requerir revisión beta.
 - **Compartir sin pasar por la tienda pública.** Ad Hoc requiere el programa de pago, registrar los dispositivos elegidos y exportar un IPA firmado con el perfil correspondiente. Tiene aprovisionamiento con caducidad. No es una instalación universal por enlace.
 - **Compartir a largo plazo con un enlace.** Solicita distribución no listada, sujeta a aprobación de Apple. Se instala por un enlace de App Store y requiere App Review. Es la opción que evita registrar cada iPhone y renovar builds beta cada 90 días.
 
-Apple documenta las condiciones del [equipo personal](https://developer.apple.com/help/account/basics/about-your-developer-account/), [TestFlight](https://developer.apple.com/testflight/), [Ad Hoc](https://developer.apple.com/help/account/devices/devices-overview/) y la [distribución no listada](https://developer.apple.com/support/unlisted-app-distribution/).
+La distribución alternativa regional de Apple no está disponible en México. Apple detalla las [regiones elegibles](https://support.apple.com/es-es/118110) y las condiciones del [equipo personal](https://developer.apple.com/help/account/basics/about-your-developer-account/), [TestFlight](https://developer.apple.com/testflight/), [Ad Hoc](https://developer.apple.com/help/account/devices/devices-overview/) y la [distribución no listada](https://developer.apple.com/support/unlisted-app-distribution/).
 
 ## Usar
 

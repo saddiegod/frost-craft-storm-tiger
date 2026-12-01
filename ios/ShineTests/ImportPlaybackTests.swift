@@ -100,6 +100,57 @@ final class ImportPlaybackTests: XCTestCase {
     }
 
     @MainActor
+    func testMP3ReadsEmbeddedTagsAndArtwork() async throws {
+        let temp = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let file = temp.appendingPathComponent("Nombre en Archivos.mp3")
+        let audio = try XCTUnwrap(Data(base64Encoded: Self.taggedMP3, options: .ignoreUnknownCharacters))
+        try audio.write(to: file)
+        let library = MusicLibrary(disk: LibraryDisk(root: temp.appendingPathComponent("Library")))
+        library.load()
+        await library.importBatch([file])
+        let track = try XCTUnwrap(library.catalog.tracks.first, library.notice ?? "")
+        XCTAssertEqual(track.title, "Título de prueba")
+        XCTAssertEqual(track.artist, "Artista de prueba")
+        XCTAssertEqual(track.album, "Álbum de prueba")
+        XCTAssertEqual(track.genre, "Rock")
+        XCTAssertNotNil(library.cover(track.id))
+    }
+
+    // A short generated sine wave and a solid-color JPEG with ID3v2.3 tags.
+    private static let taggedMP3 = """
+        SUQzAwAAAAADbFRJVDIAAAAlAAAB//5UAO0AdAB1AGwAbwAgAGQAZQAgAHAAcgB1AGUAYgBhAAAAVFBFMQAAABMAAABBcnRp
+        c3RhIGRlIHBydWViYQBUQUxCAAAAIwAAAf/+wQBsAGIAdQBtACAAZABlACAAcAByAHUAZQBiAGEAAABUQ09OAAAABgAAAFJv
+        Y2sAVFNTRQAAAA4AAABMYXZmNjEuNy4xMDMAQVBJQwAAATcAAABpbWFnZS9qcGVnAANGcm9udCBjb3ZlcgD/2P/gABBKRklG
+        AAEBAAABAAEAAP/bAEMACgcHCAcGCggICAsKCgsOGBAODQ0OHRUWERgjHyUkIh8iISYrNy8mKTQpISIwQTE0OTs+Pj4lLkRJ
+        QzxINz0+O//bAEMBCgsLDg0OHBAQHDsoIig7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7
+        Ozs7O//AABEIABAAEAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAABf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAU
+        AQEAAAAAAAAAAAAAAAAAAAAG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvAChk//ZAAAAAAAAAAAAAP/7
+        QMAAAAAAAAAAAAAAAAAAAAAAAEluZm8AAAAPAAAADQAABgQALy8vLy8vL0BAQEBAQEBAUlJSUlJSUlJjY2NjY2NjdXV1dXV1
+        dXWGhoaGhoaGhpeXl5eXl5epqampqampqbq6urq6urq6y8vLy8vLy93d3d3d3d3d7u7u7u7u7u7/////////AAAAAExhdmM2
+        MS4xOQAAAAAAAAAAAAAAACQEkgAAAAAAAAYETMtVtQAAAAAA//sQxAAABHQTVVSQgDCmCa83GiACAAGtOUAAAVk6PVBQCAYJ
+        AfB8HwfKAgCAYRB8H9QIOxOH+INwBJP2wGA4HA4AAAAAACiJKpkUZAjpAkgWo/eFAfATG/AilC+oGhL8JA0qCgAYMAD/+xLE
+        AoPFWB0gHeAAKJsD40GvaEzMCQC8QASGAOB4Z+72pmMDlmHEESYMAH5gQgYGBSBMYF4DxZq0lYeYIIZk+cS0YX4opqvUomp+
+        KKYYQMxz3pn0pmjxm45iQriU4Ju+qjDQ4w4dMdP/+xDEA4PFBB8YDfsiQK2EYoG/bEiDPoMwrxvjUM4cNOsbQwngbTXMAgZu
+        qHV+awbJpaHP1/QkQYmImbHBu8aYlw7RwV9cG/wO4YmoT5wjIZ4jGZn5mTwYsLMHjFPgH/q+ijChEw8cMf/7EsQDA8UAHxgN
+        +yJAqwQigb9sSKOzPYYwphyTTb5rNLgb8wlwcDSRAQRvJnb4a4TNZ4N/r+hH8xQOM5NTeoQxNRxzhW4hOCMckxOgmjhWUztH
+        MwPjL30xUXXRL6gOfs+6MLEDDB8xk//7EMQDg8UAHxgN+yJApwQiga9sSMM4iTCfHSNKTrQ0hRyDCMB1M1QDCnCgd3JsAs2n
+        Q5+n6EkDLjTdMD+/zE6GwOH/YI4ShtDE/CVOGYjOkgy9BMsfjEhhdcozBP93qjDCzDljIMzV//sSxAQDxNAfGg17IkCPg+OB
+        r2hN9jCAGfM+HSMzxBlTBxBmMJEMCNok56gNMzWeM/p+xm4OCGXHnAdGFmHSajDzZp8h1mFoCQcVeZc+Y40Y2CAQcOVyNTCi
+        jDGTHtDTezB5GmM67Voz//sQxAiDxKQfGg17ImCQA+OBr2hNlRnDBoBrAKgcKboxzTgqVm06a/U0AHBzMDDgtzC2DcNS1zQ1
+        DA3jC5BFOIsMoeMadMVCAgR/6gYqMAHMCSMMrM3qMF4XUzC75TL0FtMFEFwKIjT/+xLEDQPEmB8cDXsiYISDo8GfZE0RrAnC
+        0EPN7aM/qauGAGmKe1BhPhYmkwvqaPoWphQAbHzGZ7JjLGHyDQYwGTCijBGTFtjPfzBnGyM0LcAzKxqjBWBxELQ8ab4B1Pg6
+        loU6a/Qx0MH/+xDEFAPEpB8aDXsiYI8D44GvaE1maEHFWmF4GAaqbLxqYBhGF6B6cRUZQ8Ys6YaIDAj/1CwwQLMDGDCDcxuA
+        MF4bkzC97TL0GxME0HIYdJkgF6dbQRU0GeVW8HCDNhTiKDC/CxNWJf/7EsQZA8SIHxoN+yJojwPjga9oTe01QQtTC+A4OOpM
+        mfMQeMLHBoWGK5EAhgITMCsMhvMEcYQydMWDJjF8MDgGMsMFBgOyOJEOdb6ya/Ws0SHmcBHHRmGAFAauauhqnBTGGCBqcRQZ
+        JP/7EMQfA8SEHxwNeyJgjoPjga9oTQYc+YCMFAkN1KoMAEdwCgRmBqB2YNocJhiqsmLcC+YFYAICAXQTqVlulnRQQAABrgMB
+        gOBwKAAAAABsgT1eLgI8Il+TP0VllhMHCK4EAQhfgdIA//sSxCSABFQdKBXgACkRk6u3MSACMH4YwEbjkf4gADbcLnxS//jY
+        GXHGJQGY//QdBA3TmZ10i/xhEZRAYSYTvRmdmn+f5/oejUaARK+FBQKCgoKL//7VTEFNRTMuMTAwVVVVVVVVVVVV//sQxBsD
+        xGQrPB2BgAgAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+        VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=
+        """
+
+    @MainActor
     private func waitUntil(_ predicate: () -> Bool) async throws -> Bool {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: .seconds(10))

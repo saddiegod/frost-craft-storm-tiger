@@ -105,7 +105,7 @@ struct RootScreen: View {
         }
         .background(ShineTheme.background.ignoresSafeArea())
         .task { openLibrary() }
-        .onChange(of: phase) { _, _ in player.sceneChanged() }
+        .onChange(of: phase) { _, phase in player.sceneChanged(isBackgrounded: phase == .background) }
         .fullScreenCover(isPresented: $showPlayer) { FullPlayer().environmentObject(player.clock) }
         .fileImporter(isPresented: $importing, allowedContentTypes: importSelection.types,
                       allowsMultipleSelection: allowsMultiple) { result in

@@ -163,9 +163,10 @@ final class MusicPlayer: ObservableObject {
 
     func libraryDidDeleteTrack() {
         let previous = queue.current
+        let hasSuccessor = queue.upcoming.contains { library.track($0) != nil }
         queue.retain(library.ids)
         if queue.current != previous {
-            loadCurrent(play: wantsPlayback && queue.current != nil)
+            loadCurrent(play: wantsPlayback && (hasSuccessor || queue.repeatMode == .all) && queue.current != nil)
         } else {
             save()
             updateNowPlaying()
@@ -204,11 +205,12 @@ final class MusicPlayer: ObservableObject {
         }
     }
 
-    func sceneChanged() {
+    func sceneChanged(isBackgrounded: Bool) {
         guard didRestore else { return }
         checkSleep()
         sampleTime()
         save()
+        if isBackgrounded && !wantsPlayback { deactivate() }
     }
 
     private func loadCurrent(at time: Double = 0, play: Bool, persist: Bool = true) {
@@ -389,6 +391,14 @@ final class MusicPlayer: ObservableObject {
               let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
         switch type {
         case .began:
+            let rawReason = notification.userInfo?[AVAudioSessionInterruptionReasonKey] as? UInt
+            let reason = rawReason.flatMap(AVAudioSession.InterruptionReason.init(rawValue:))
+            if reason == .sceneWasBackgrounded || reason == .routeDisconnected || reason == .appWasSuspended {
+                isInterrupted = false
+                activated = false
+                pause()
+                return
+            }
             guard !isInterrupted else { return }
             isInterrupted = true
             let wasPlaying = wantsPlayback
