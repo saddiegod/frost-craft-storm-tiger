@@ -38,11 +38,13 @@ actor ImportService {
 
             let common = (try? await asset.load(.commonMetadata)) ?? []
             let all = (try? await asset.load(.metadata)) ?? common
-            let title = await Self.text(common, matching: [AVMetadataIdentifier.commonIdentifierTitle.rawValue])
-            let artist = await Self.text(common, matching: [AVMetadataIdentifier.commonIdentifierArtist.rawValue, "common/creator"])
+            let title = await Self.text(common + all, matching: [AVMetadataIdentifier.commonIdentifierTitle.rawValue])
+            let artist = await Self.text(common + all, matching: [AVMetadataIdentifier.commonIdentifierArtist.rawValue, "common/creator"])
             let album = await Self.text(common + all, matching: [AVMetadataIdentifier.commonIdentifierAlbumName.rawValue, "id3/TALB", "itsk/%A9alb", "mdta/com.apple.quicktime.album"])
             let genre = await Self.text(common + all, matching: ["common/type", "id3/TCON", "itsk/%A9gen", "mdta/com.apple.quicktime.genre"], matchKey: "genre")
-            if let cover = await Self.artwork(common + all) {
+            let nativeArtwork = await Self.artwork(common + all)
+            let flac = ext == "flac" ? try? FLACMetadata(file: audio) : nil
+            if let cover = nativeArtwork ?? flac?.picture.flatMap(Self.thumbnail) {
                 try cover.write(to: disk.artwork(id), options: .atomic)
             }
             var lyricsError: String?
@@ -52,8 +54,9 @@ actor ImportService {
             }
             let track = Track(
                 id: id, fileExtension: ext, filename: source.lastPathComponent,
-                title: title ?? source.deletingPathExtension().lastPathComponent,
-                artist: artist ?? "", album: album ?? "", genre: genre ?? "",
+                title: title ?? flac?.tags["TITLE"] ?? source.deletingPathExtension().lastPathComponent,
+                artist: artist ?? flac?.tags["ARTIST"] ?? "", album: album ?? flac?.tags["ALBUM"] ?? "",
+                genre: genre ?? flac?.tags["GENRE"] ?? "",
                 duration: duration, bytes: Int64(bytes), fingerprint: hash,
                 hasLyrics: sidecar != nil && lyricsError == nil
             )
@@ -101,7 +104,11 @@ actor ImportService {
         for item in metadata {
             let identifier = item.identifier?.rawValue ?? ""
             let key = (item.key as? String)?.lowercased()
-            guard identifiers.contains(identifier) || (matchKey != nil && key == matchKey) else { continue }
+            let commonKey = item.commonKey?.rawValue
+            let matchingKey = matchKey.map { name in
+                [key, commonKey].contains(name) || ["tcon", "©gen", "gnre"].contains(key ?? "")
+            } ?? false
+            guard identifiers.contains(identifier) || matchingKey else { continue }
             if let value = try? await item.load(.stringValue) {
                 let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty { return trimmed }
@@ -113,19 +120,25 @@ actor ImportService {
     private static func artwork(_ metadata: [AVMetadataItem]) async -> Data? {
         for item in metadata where item.commonKey?.rawValue == "artwork" ||
             ["id3/APIC", "itsk/covr", "mdta/com.apple.quicktime.artwork"].contains(item.identifier?.rawValue ?? "") {
-            guard let data = try? await item.load(.dataValue), data.count <= 32 * 1024 * 1024,
-                  let source = CGImageSourceCreateWithData(data as CFData, nil),
-                  let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                    kCGImageSourceCreateThumbnailFromImageAlways: true,
-                    kCGImageSourceCreateThumbnailWithTransform: true,
-                    kCGImageSourceThumbnailMaxPixelSize: 768
-                  ] as CFDictionary) else { continue }
-            let output = NSMutableData()
-            guard let destination = CGImageDestinationCreateWithData(output, "public.jpeg" as CFString, 1, nil) else { continue }
-            CGImageDestinationAddImage(destination, thumbnail, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
-            if CGImageDestinationFinalize(destination) { return output as Data }
+            if let data = try? await item.load(.dataValue), let image = thumbnail(data) { return image }
         }
         return nil
+    }
+
+    private static func thumbnail(_ data: Data) -> Data? {
+        guard data.count <= 32 * 1024 * 1024,
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: 768
+              ] as CFDictionary) else { return nil }
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(output, "public.jpeg" as CFString, 1, nil) else {
+            return nil
+        }
+        CGImageDestinationAddImage(destination, thumbnail, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        return CGImageDestinationFinalize(destination) ? output as Data : nil
     }
 }
 

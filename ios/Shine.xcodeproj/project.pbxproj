@@ -6,6 +6,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B5DFDE721838FB6BDB6265E3 /* PBXBuildFile */ = {
+			isa = "PBXBuildFile";
+			fileRef = 263A84CDD23AEC3A057B9EF7;
+		};
 		2BD6C7D4E4452286113BB2B5 /* PBXBuildFile */ = {
 			isa = "PBXBuildFile";
 			fileRef = 0CAE8F1FCE64AC40883B717A;
@@ -78,6 +82,12 @@
 			path = "SHINETests.xctest";
 			sourceTree = "BUILT_PRODUCTS_DIR";
 			explicitFileType = "wrapper.cfbundle";
+		};
+		263A84CDD23AEC3A057B9EF7 /* Shine/Core/FLACMetadata.swift */ = {
+			isa = "PBXFileReference";
+			path = "Shine/Core/FLACMetadata.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
 		};
 		0CAE8F1FCE64AC40883B717A /* Shine/Core/Library.swift */ = {
 			isa = "PBXFileReference";
@@ -172,6 +182,7 @@
 		40330AC15B9B4360CF36A5DF /* PBXGroup */ = {
 			isa = "PBXGroup";
 			children = (
+				263A84CDD23AEC3A057B9EF7,
 				0CAE8F1FCE64AC40883B717A,
 				4834A9C1B17A6CD7B9B0AB8F,
 				FB2A858AEACB1A16631D873F,
@@ -277,6 +288,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				B5DFDE721838FB6BDB6265E3,
 				2BD6C7D4E4452286113BB2B5,
 				2802213CE75B95DA529E6971,
 				192E12A99429518EA72973ED,

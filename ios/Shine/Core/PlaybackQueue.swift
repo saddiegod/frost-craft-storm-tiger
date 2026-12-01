@@ -101,8 +101,8 @@ struct PlaybackQueue: Codable, Equatable {
         }
         guard repeatMode == .all else { return nil }
         if shuffled, let last = current, order.count > 1 {
-            let remainder = order.filter { $0 != last }.shuffled()
-            order = remainder + [last]
+            order.shuffle()
+            if order[0] == last { order.swapAt(0, 1) }
         }
         current = order.first
         return current

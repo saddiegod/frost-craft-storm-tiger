@@ -88,9 +88,17 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(queue.order.first, ids[14])
         XCTAssertEqual(Set(queue.order), Set(ids))
         queue.repeatMode = .all
-        for _ in 1..<ids.count { _ = queue.advance(automatic: true) }
-        let last = queue.current
-        XCTAssertNotEqual(queue.advance(automatic: true), last)
+        let cycle = queue.order
+        for expected in cycle.dropFirst() {
+            let actual = queue.advance(automatic: true)
+            XCTAssertEqual(actual, expected)
+        }
+        XCTAssertTrue(queue.shuffled)
+        XCTAssertEqual(queue.repeatMode, .all)
+        XCTAssertEqual(queue.current, cycle.last)
+        let next = queue.advance(automatic: true)
+        XCTAssertEqual(next, queue.order.first)
+        XCTAssertNotEqual(next, cycle.last)
     }
 
     func testEmptyQueueAndEditedShuffle() {
@@ -122,6 +130,33 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Lyrics.current(in: lines, at: 7)?.text, "")
         XCTAssertNil(Lyrics.decode(Data(repeating: 0, count: Lyrics.maximumBytes + 1)))
         XCTAssertEqual(Lyrics.decode("[00:01]Letra".data(using: .utf16)!), "[00:01]Letra")
+    }
+
+    func testFLACVorbisCommentsAndBoundedPictureReading() throws {
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: source) }
+        func field(_ string: String) -> [UInt8] {
+            [UInt8(string.utf8.count), 0, 0, 0] + Array(string.utf8)
+        }
+        var comments = field("Shine") + [3, 0, 0, 0]
+        comments += field("ARTIST=Prueba")
+        comments += field("GENRE=Pop")
+        comments += field("INVALID")
+        let fakeArtwork: [UInt8] = [0xFF, 0xD8, 0xFF, 0xD9]
+        var picture: [UInt8] = [0, 0, 0, 3] + [0, 0, 0, 0] + [0, 0, 0, 0]
+        picture += [UInt8](repeating: 0, count: 16)
+        picture += [0, 0, 0, UInt8(fakeArtwork.count)] + fakeArtwork
+        func block(_ type: UInt8, payload: [UInt8]) -> [UInt8] {
+            [type, 0, 0, UInt8(payload.count)] + payload
+        }
+        let magic = Array("fLaC".utf8)
+        try Data(magic + block(4, payload: comments) + block(0x86, payload: picture)).write(to: source)
+        let metadata = try FLACMetadata(file: source)
+        XCTAssertEqual(metadata.tags, ["ARTIST": "Prueba", "GENRE": "Pop"])
+        XCTAssertEqual(metadata.picture, Data(fakeArtwork))
+
+        try Data(magic + block(0x86, payload: Array(picture.dropLast(1)))).write(to: source)
+        XCTAssertNil(try FLACMetadata(file: source).picture)
     }
 
     private func track(_ title: String) -> Track {

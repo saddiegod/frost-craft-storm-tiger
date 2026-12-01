@@ -13,13 +13,18 @@ permissions:
   contents: read
 
 jobs:
+  core:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift core tests
+        run: swift test --package-path ios -c release
   verify:
     runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: Swift core tests
-        run: swift test --package-path ios -c release
       - name: Archive for iPhone (Release, unsigned)
         run: |
           xcodebuild -project ios/Shine.xcodeproj -scheme SHINE \
