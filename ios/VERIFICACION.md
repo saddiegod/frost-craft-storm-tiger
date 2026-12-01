@@ -7,6 +7,7 @@ La app iOS vive en `ios/`. SwiftUI conserva la organización y los flujos del re
 ## Pruebas
 
 - **Ejecutadas en Linux con Swift 6.2.3.** Siete pruebas del núcleo en configuración Release. Cubren persistencia en disco y reapertura, error de catálogo corrupto, borrado y limpieza, búsqueda, reconciliación de sesión, edición de cola, aleatorio, repetición y análisis LRC. Incluyen lectura de etiquetas y portadas FLAC. Las siete pasaron.
+- **Perfil del catálogo en Linux.** Con 10.000 entradas sintéticas en Release, guardar tomó 97 ms y reabrir y buscar tomó 118 ms. El proceso alcanzó 34 MiB de RSS. La medición cubre índice y búsqueda, sin archivos de audio ni SwiftUI.
 - **Validación estática.** Se comprobaron la sintaxis de Swift y los archivos de proyecto y configuración. Linux no tiene el SDK de iOS.
 - **Automatización en macOS.** El workflow incluye un archivo Release para iPhone y pruebas de importación de audio WAV real, LRC, reapertura, restauración de posición, búsqueda por tiempo, eliminación y rechazo de duplicados y archivos inválidos, inicio de reproducción, avance automático y temporizador al fin de pista. Usa además un MP3 de prueba con etiquetas ID3 y portada incorporada. El resultado y los artefactos se consultan en [GitHub Actions](https://github.com/saddiegod/frost-craft-storm-tiger/actions/workflows/shine-ios.yml).
 
