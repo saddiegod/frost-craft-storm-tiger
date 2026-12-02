@@ -313,7 +313,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         await putTrack(track);
         added.push(track);
       } catch (e) {
-        console.warn(`Storm: No se pudo importar ${file.name}`, e);
+        console.warn(`SHINE: No se pudo importar ${file.name}`, e);
         failedCount += 1;
       }
       set({ importProgress: { done: i + 1, total: list.length } });
@@ -465,7 +465,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const text = `${track.title} — ${track.artist}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: track.title, text: `${text} · Storm` });
+        await navigator.share({ title: track.title, text: `${text} · SHINE` });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(text);
         set({ toast: "Copiado al portapapeles" });

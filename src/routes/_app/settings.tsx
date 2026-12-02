@@ -21,7 +21,7 @@ function SettingsPage() {
 
   return (
     <div className="pb-10">
-      <PageHeader kicker="Storm" title="Ajustes" />
+      <PageHeader kicker="SHINE" title="Ajustes" />
       <div className="px-5 space-y-8">
         <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Biblioteca</h2>
@@ -56,7 +56,7 @@ function SettingsPage() {
           </div>
           <label className="mt-4 flex items-center justify-between gap-3 text-sm">
             Transición entre canciones
-            <select className="storm-chip bg-elevated" value={settings.crossfade ?? 0}
+            <select className="shine-chip bg-elevated" value={settings.crossfade ?? 0}
               onChange={(event) => setCrossfade(Number(event.target.value))}>
               <option value={0}>Desactivada</option>
               <option value={3}>3 segundos</option>

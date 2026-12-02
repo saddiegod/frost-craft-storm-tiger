@@ -157,3 +157,34 @@ export const defaultSession = (): PlaybackSession => ({
   repeat: "off",
   volume: 0.9,
 });
+
+export type LocalVideo = { id: string; name: string; size: number; addedAt: number };
+
+const VIDEO_INDEX = "video-library";
+
+export async function listVideos(): Promise<LocalVideo[]> {
+  return (await kvGet<LocalVideo[]>(VIDEO_INDEX)) ?? [];
+}
+
+export async function changeVideo(video: LocalVideo, file?: Blob): Promise<LocalVideo[]> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(["audio", "kv"], "readwrite");
+    const files = transaction.objectStore("audio");
+    const index = transaction.objectStore("kv");
+    const read = index.get(VIDEO_INDEX);
+    let videos: LocalVideo[] = [];
+    read.onsuccess = () => {
+      videos = (read.result as LocalVideo[] | undefined ?? []).filter((entry) => entry.id !== video.id);
+      if (file) {
+        videos.unshift(video);
+        files.put(file, video.id);
+      } else {
+        files.delete(video.id);
+      }
+      index.put(videos, VIDEO_INDEX);
+    };
+    transaction.oncomplete = () => resolve(videos);
+    transaction.onabort = () => reject(transaction.error ?? new Error("No se pudo guardar el video"));
+  });
+}

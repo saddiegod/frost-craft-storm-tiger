@@ -64,7 +64,7 @@ export function FullPlayer() {
   return (
     <div
       className={cn(
-        "storm-full absolute inset-0 z-50 flex flex-col overflow-y-auto storm-player transition-[transform,opacity] duration-500 ease-out",
+        "shine-full absolute inset-0 z-50 flex flex-col overflow-y-auto shine-player transition-[transform,opacity] duration-500 ease-out",
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
       )}
       style={{ "--cover-tone": tone } as CSSProperties}
@@ -78,7 +78,7 @@ export function FullPlayer() {
         </button>
         <div className="flex flex-col items-center">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">REPRODUCIENDO</p>
-          <p className="text-xs font-medium text-fg mt-0.5">{track.album !== "Álbum desconocido" ? track.album : "Storm"}</p>
+          <p className="text-xs font-medium text-fg mt-0.5">{track.album !== "Álbum desconocido" ? track.album : "SHINE"}</p>
         </div>
         <button type="button" className="grid size-10 place-items-center rounded-full bg-surface/50 text-fg hover:bg-surface/80 transition-colors" onClick={() => setShowInfo(true, track.id)} aria-label="Información">
           <span className="text-xl leading-none font-bold">···</span>

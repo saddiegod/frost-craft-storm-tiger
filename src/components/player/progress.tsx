@@ -37,24 +37,24 @@ export function Progress({ compact = false, waveform }: { compact?: boolean; wav
   };
 
   return (
-    <div className={compact ? "storm-progress compact" : "storm-progress"}>
-      <Slider.Root ref={root} className="storm-slider" disabled={!total}
+    <div className={compact ? "shine-progress compact" : "shine-progress"}>
+      <Slider.Root ref={root} className="shine-slider" disabled={!total}
         min={0} max={total || 1} step={0.01} value={[value]}
         onPointerDown={() => { activePointer.current = true; setDragging(true); setScrubTime(value); }}
         onLostPointerCapture={stopDragging} onPointerCancel={stopDragging} onPointerUp={stopDragging}
         onValueChange={([time]) => { if (activePointer.current) setScrubTime(time ?? null); }}
         onValueCommit={([time]) => { if (time !== undefined) seek(time); stopDragging(); }}>
-        <Slider.Track className="storm-track">
+        <Slider.Track className="shine-track">
           {waveform?.length && !compact ? (
-            <span aria-hidden="true" className="storm-waveform">
+            <span aria-hidden="true" className="shine-waveform">
               {waveform.map((peak, i) => <i key={i} style={{ height: Math.max(12, peak * 100) + "%" }} />)}
             </span>
           ) : null}
-          <span className="storm-fill" />
+          <span className="shine-fill" />
         </Slider.Track>
-        <Slider.Thumb className="storm-thumb" aria-label={compact ? "Progreso del minirreproductor" : "Progreso de la canción"}
+        <Slider.Thumb className="shine-thumb" aria-label={compact ? "Progreso del minirreproductor" : "Progreso de la canción"}
           aria-valuetext={formatTime(value)}>
-          {dragging && <span className="storm-time-tooltip">{formatTime(value)}</span>}
+          {dragging && <span className="shine-time-tooltip">{formatTime(value)}</span>}
         </Slider.Thumb>
       </Slider.Root>
       {!compact && <span className="flex justify-between text-xs tabular-nums text-muted">

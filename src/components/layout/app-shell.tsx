@@ -29,16 +29,18 @@ export function AppShell({ children }: { children?: ReactNode }) {
   }, [toast, clearToast]);
 
   return (
-    <div className="storm-frame">
-      <div className="storm-phone">
+    <div className="shine-frame" onContextMenu={(event) => {
+      if (!(event.target instanceof Element) || !event.target.closest("input, textarea, [contenteditable]")) event.preventDefault();
+    }}>
+      <div className="shine-phone">
         {!hydrated ? (
           <Splash />
         ) : (
           <>
             <div
               className={cn(
-                "storm-content absolute inset-x-0 top-0 bottom-[5rem] overflow-y-auto hide-scroll",
-                currentId && "storm-has-player bottom-[calc(8.25rem+env(safe-area-inset-bottom))]",
+                "shine-content absolute inset-x-0 top-0 bottom-[5rem] overflow-y-auto hide-scroll",
+                currentId && "shine-has-player bottom-[calc(8.25rem+env(safe-area-inset-bottom))]",
               )}
             >
               {children ?? <Outlet />}
@@ -75,10 +77,10 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
 function Splash() {
   return (
-    <div className="storm-skeleton mx-auto max-w-3xl p-6" role="status" aria-label="Cargando biblioteca">
+    <div className="shine-skeleton mx-auto max-w-3xl p-6" role="status" aria-label="Cargando biblioteca">
       <div className="stagger-in">
         <p className="text-[11px] uppercase tracking-[0.28em] text-muted">Reproductor local</p>
-        <h1 className="mt-2 font-display text-5xl text-fg">Storm</h1>
+        <h1 className="mt-2 font-display text-5xl text-fg">SHINE</h1>
         <div className="mt-7 h-36 animate-pulse rounded-3xl bg-elevated" />
         <div className="mt-5 h-14 animate-pulse rounded-2xl bg-elevated" />
       </div>

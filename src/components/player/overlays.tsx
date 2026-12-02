@@ -13,7 +13,6 @@ export function PlayerOverlays() {
       <LyricsSheet />
       <SleepSheet />
       <InfoSheet />
-      <PlaylistPicker />
     </>
   );
 }
@@ -226,62 +225,6 @@ function InfoSheet() {
           </div>
         ))}
       </dl>
-    </Sheet>
-  );
-}
-
-function PlaylistPicker() {
-  const id = useLibraryStore((s) => s.playlistPickerFor);
-  const setId = useLibraryStore((s) => s.setPlaylistPickerFor);
-  const playlists = useLibraryStore((s) => s.playlists);
-  const addToPlaylist = useLibraryStore((s) => s.addToPlaylist);
-  const createPlaylist = useLibraryStore((s) => s.createPlaylist);
-  const [name, setName] = useState("");
-  const userLists = playlists.filter((p) => !p.smart);
-
-  return (
-    <Sheet open={Boolean(id)} onOpenChange={(open) => !open && setId(null)} title="Añadir a playlist">
-      <form
-        className="mb-4 flex gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!id || !name.trim()) return;
-          void createPlaylist(name.trim()).then((playlistId) => addToPlaylist(playlistId, id));
-          setName("");
-          setId(null);
-        }}
-      >
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Nueva playlist"
-          className="h-11 flex-1 rounded-full bg-elevated px-4 text-sm text-fg outline-none"
-        />
-        <Button type="submit" variant="subtle">
-          Crear
-        </Button>
-      </form>
-      {userLists.length === 0 ? (
-        <p className="pb-6 text-sm text-muted">Todavía no tienes playlists. Crea una arriba.</p>
-      ) : (
-        <ul className="pb-6">
-          {userLists.map((playlist) => (
-            <li key={playlist.id}>
-              <button
-                type="button"
-                className="flex h-12 w-full items-center justify-between text-left text-sm text-fg"
-                onClick={() => {
-                  if (id) void addToPlaylist(playlist.id, id);
-                  setId(null);
-                }}
-              >
-                <span>{playlist.name}</span>
-                <span className="text-xs text-muted">{playlist.trackIds.length}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </Sheet>
   );
 }

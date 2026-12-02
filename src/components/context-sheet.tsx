@@ -1,3 +1,4 @@
+import { PlaylistPicker } from "./playlist-picker";
 import { useNavigate } from "@tanstack/react-router";
 import { Sheet } from "@/components/ui/sheet";
 import { CoverArt } from "@/components/cover-art";
@@ -18,9 +19,10 @@ export function ContextSheet() {
   const deleteFromLibrary = useLibraryStore((s) => s.deleteFromLibrary);
   const navigate = useNavigate();
   const track = context?.type === "track" ? tracks.find((t) => t.id === context.id) : undefined;
-  const open = Boolean(track);
+  const pickerId = useLibraryStore((s) => s.playlistPickerFor);
+  const open = Boolean(track || pickerId);
 
-  const close = () => setContext(null);
+  const close = () => { setContext(null); setPlaylistPickerFor(null); };
 
   const items = track
     ? [
@@ -49,7 +51,7 @@ export function ContextSheet() {
           label: "Añadir a playlist",
           onClick: () => {
             setPlaylistPickerFor(track.id);
-            close();
+            setContext(null);
           },
         },
         {
@@ -99,7 +101,8 @@ export function ContextSheet() {
     : [];
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && close()} title={track?.title ?? "Opciones"}>
+    <Sheet open={open} onOpenChange={(next) => !next && close()} title={pickerId ? "Añadir a playlist" : track?.title ?? "Opciones"}>
+      {pickerId ? <PlaylistPicker key={pickerId} trackId={pickerId} onDone={close} /> : <>
       {track ? (
         <div className="mb-4 flex items-center gap-3">
           <CoverArt track={track} size="sm" rounded="rounded-sm" />
@@ -124,6 +127,7 @@ export function ContextSheet() {
           </li>
         ))}
       </ul>
+      </>}
     </Sheet>
   );
 }

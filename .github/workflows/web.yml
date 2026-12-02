@@ -1,4 +1,4 @@
-name: Storm web
+name: SHINE web
 on:
   push:
     branches: [main, development/storm]

@@ -39,41 +39,41 @@ function HomePage() {
 
   return (
     <div className="pb-8">
-      <header className="storm-home px-5 pb-6 pt-[max(24px,env(safe-area-inset-top))]">
+      <header className="shine-home px-5 pb-6 pt-[max(24px,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
-          <p className="storm-kicker">{kicker}</p>
+          <p className="shine-kicker">{kicker}</p>
           <div className="flex items-center gap-2">
             <ImportMusic variant="primary" label="Añadir música" />
             <Link to="/settings" aria-label="Ajustes" className="grid size-11 place-items-center rounded-full bg-white/10"><Settings className="size-5" /></Link>
           </div>
         </div>
-        <h1 className="storm-wordmark">Storm</h1>
+        <h1 className="shine-wordmark">SHINE</h1>
         <p className="mt-2 text-sm text-muted">
           {tracks.length ? `${tracks.length} ${tracks.length === 1 ? "canción" : "canciones"} en tu biblioteca` : "Tu biblioteca empieza con el primer archivo."}
         </p>
-        <details className="storm-import mt-5">
+        <details className="shine-import mt-5">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium">
             <Send className="size-4 text-accent" /> Importar desde Telegram
           </summary>
           <div className="px-3 pb-3">
-            <p className="text-sm leading-relaxed text-muted">Guarda el audio en Archivos desde el menú Compartir de Telegram. Vuelve a Storm, toca Añadir música y selecciónalo en Recientes. Puedes seleccionar varios archivos juntos.</p>
-            <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent" href="https://t.me/DeezLoadApp" target="_blank" rel="noopener noreferrer">Abrir DeezLoad en Telegram</a>
+            <p className="text-sm leading-relaxed text-muted">Guarda el archivo que te entrega el bot en Archivos. En SHINE, usa Añadir música para audio o abre Videos para importar un video.</p>
+            <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent" href="https://t.me/Topsaversbot" target="_blank" rel="noopener noreferrer">Abrir Top Savers en Telegram</a>
           </div>
         </details>
       </header>
-      {resume && <button type="button" onClick={continueListening} className="storm-resume mx-5 mt-5 flex items-center gap-4 rounded-3xl text-left">
+      {resume && <button type="button" onClick={continueListening} className="shine-resume mx-5 mt-5 flex items-center gap-4 rounded-3xl text-left">
         <CoverArt track={resume} size="lg" className="shrink-0" />
         <span className="min-w-0 flex-1">
-          <span className="storm-kicker block">Continuar escuchando</span>
+          <span className="shine-kicker block">Continuar escuchando</span>
           <span className="mt-1 block truncate text-xl font-semibold">{resume.title}</span>
           <span className="block truncate text-sm text-muted">{resume.artist}</span>
         </span>
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-black"><Play className="size-5 fill-current" /></span>
       </button>}
       <div className="mx-5 mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Link to="/library" className="storm-shortcut"><Library className="size-4 text-accent" /> Biblioteca</Link>
-        <Link to="/playlists/$id" params={{ id: "smart_favorites" }} className="storm-shortcut"><Heart className="size-4 text-accent" /> Favoritos</Link>
-        <Link to="/playlists" className="storm-shortcut"><ListMusic className="size-4 text-accent" /> Playlists</Link>
+        <Link to="/library" className="shine-shortcut"><Library className="size-4 text-accent" /> Biblioteca</Link>
+        <Link to="/playlists/$id" params={{ id: "smart_favorites" }} className="shine-shortcut"><Heart className="size-4 text-accent" /> Favoritos</Link>
+        <Link to="/playlists" className="shine-shortcut"><ListMusic className="size-4 text-accent" /> Playlists</Link>
       </div>
       <ListeningRoom tracks={tracks} />
       {tracks.length > 0 && <>

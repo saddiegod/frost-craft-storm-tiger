@@ -9,7 +9,7 @@ export function ListeningRoom({ tracks }: { tracks: Track[] }) {
   const suggestions = useMemo(() => suggestSessions(tracks), [tracks]);
   return (
     <section className="mx-5 mt-4" aria-labelledby="listening-room-title">
-      <div className="storm-kicker">Hecho con tu biblioteca</div>
+      <div className="shine-kicker">Hecho con tu biblioteca</div>
       <h2 id="listening-room-title" className="font-display text-3xl">Sala de escucha</h2>
       {suggestions.length ? (
         <div className="hide-scroll -mx-5 mt-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2">
@@ -33,17 +33,17 @@ function SessionCard({ session }: { session: Session }) {
   const saved = playlists.some((p) => p.name === title && p.trackIds.join() === ids.join());
   const seconds = selected.reduce((total, track) => total + track.duration, 0);
   return (
-    <article className="storm-session w-[min(295px,82vw)] shrink-0 snap-center p-4">
+    <article className="shine-session w-[min(295px,82vw)] shrink-0 snap-center p-4">
       <div className="flex items-center gap-3">
         <CoverArt track={session.tracks[0]} size="md" rounded="rounded-xl" />
         <div className="min-w-0">
-          <p className="storm-kicker">{session.reason}</p>
+          <p className="shine-kicker">{session.reason}</p>
           <h3 className="break-words font-display text-2xl leading-tight">{session.title}</h3>
         </div>
       </div>
       <div className="mt-4 flex gap-1" role="group" aria-label="Tiempo disponible">
         {[null, 15, 30, 60].map((option) => (
-          <button key={option ?? "all"} type="button" className="storm-chip" aria-pressed={minutes === option}
+          <button key={option ?? "all"} type="button" className="shine-chip" aria-pressed={minutes === option}
             onClick={() => { setMinutes(option); setError(false); }}>
             {option ? option + " min" : "Todo"}
           </button>
@@ -53,10 +53,10 @@ function SessionCard({ session }: { session: Session }) {
         {ids.length ? `${ids.length} canciones${seconds > 0 ? " · " + Math.floor(seconds / 60) + " min " + String(Math.floor(seconds % 60)).padStart(2, "0") + " s" : ""}` : "No caben canciones en este tiempo"}
       </p>
       <div className="flex gap-2">
-        <button type="button" className="storm-session-play" disabled={!ids.length} onClick={() => { if (ids[0]) void play(ids[0], ids, { repeat: "off" }); }}>
+        <button type="button" className="shine-session-play" disabled={!ids.length} onClick={() => { if (ids[0]) void play(ids[0], ids, { repeat: "off" }); }}>
           <Play className="size-4 fill-current" /> Escuchar
         </button>
-        <button type="button" className="storm-chip inline-flex items-center gap-1.5" disabled={saved || saving || !ids.length}
+        <button type="button" className="shine-chip inline-flex items-center gap-1.5" disabled={saved || saving || !ids.length}
           onClick={async () => {
             setSaving(true);
             setError(false);

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Heart, MoreHorizontal, Pause, Play } from "lucide-react";
 import { CoverArt } from "@/components/cover-art";
 import { useLibraryStore } from "@/lib/store/library-store";
@@ -19,6 +20,10 @@ export function TrackRow({ track, queue, subtitle, index, showAlbum }: Props) {
   const togglePlay = useLibraryStore((s) => s.togglePlay);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const setContext = useLibraryStore((s) => s.setContext);
+  const hold = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const clearHold = () => window.clearTimeout(hold.current);
+  useEffect(() => () => window.clearTimeout(hold.current), []);
   const active = currentId === track.id;
 
   const onPlay = () => {
@@ -36,16 +41,23 @@ export function TrackRow({ track, queue, subtitle, index, showAlbum }: Props) {
         event.preventDefault();
         setContext({ type: "track", id: track.id });
       }}
-      onTouchStart={(event) => {
-        const target = event.currentTarget;
-        const timer = window.setTimeout(() => setContext({ type: "track", id: track.id }), 480);
-        const cancel = () => {
-          window.clearTimeout(timer);
-          target.removeEventListener("touchend", cancel);
-          target.removeEventListener("touchmove", cancel);
-        };
-        target.addEventListener("touchend", cancel);
-        target.addEventListener("touchmove", cancel);
+      onPointerDown={(event) => {
+        held.current = false;
+        if (event.pointerType !== "touch" || (event.target instanceof Element && event.target.closest("[aria-label]"))) return;
+        hold.current = window.setTimeout(() => {
+          held.current = true;
+          setContext({ type: "track", id: track.id });
+        }, 480);
+      }}
+      onPointerUp={clearHold}
+      onPointerMove={clearHold}
+      onPointerCancel={clearHold}
+      onPointerLeave={clearHold}
+      onClickCapture={(event) => {
+        if (!held.current || event.detail === 0) return;
+        held.current = false;
+        event.stopPropagation();
+        event.preventDefault();
       }}
     >
       <button type="button" onClick={onPlay} className="relative shrink-0 pressable">

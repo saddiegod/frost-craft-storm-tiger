@@ -1,6 +1,6 @@
 import { categorizedPlaylists } from "@/lib/store/smart-playlists";
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { CoverArt } from "@/components/cover-art";
@@ -16,6 +16,9 @@ function PlaylistsPage() {
   const playlists = useLibraryStore((s) => s.playlists);
   const tracks = useLibraryStore((s) => s.tracks);
   const createPlaylist = useLibraryStore((s) => s.createPlaylist);
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -88,12 +91,19 @@ function PlaylistsPage() {
       <Sheet open={open} onOpenChange={setOpen} title="Nueva playlist">
         <form
           className="flex flex-col gap-3 pb-4"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
-            void createPlaylist(name, description);
-            setName("");
-            setDescription("");
-            setOpen(false);
+            if (saving || !name.trim()) return;
+            setSaving(true);
+            setError(false);
+            try {
+              const id = await createPlaylist(name, description);
+              setName("");
+              setDescription("");
+              setOpen(false);
+              await navigate({ to: "/playlists/$id", params: { id } });
+            } catch { setError(true); }
+            finally { setSaving(false); }
           }}
         >
           <input
@@ -110,7 +120,8 @@ function PlaylistsPage() {
             rows={3}
             className="rounded-md bg-elevated px-3 py-2 text-sm text-fg outline-none"
           />
-          <Button type="submit">Crear</Button>
+          {error && <p role="alert" className="text-sm text-accent">No se pudo crear la playlist.</p>}
+          <Button type="submit" disabled={saving || !name.trim()}>Crear</Button>
         </form>
       </Sheet>
     </div>

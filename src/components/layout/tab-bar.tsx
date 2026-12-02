@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Library, ListMusic, Search } from "lucide-react";
+import { Home, Library, ListMusic, Search, Film } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -7,14 +7,15 @@ const TABS = [
   { to: "/library", label: "Biblioteca", icon: Library, match: (p: string) => p.startsWith("/library") || p.startsWith("/album") || p.startsWith("/artist") },
   { to: "/playlists", label: "Playlists", icon: ListMusic, match: (p: string) => p.startsWith("/playlists") },
   { to: "/search", label: "Buscar", icon: Search, match: (p: string) => p.startsWith("/search") },
+  { to: "/videos", label: "Videos", icon: Film, match: (p: string) => p.startsWith("/videos") },
 ] as const;
 
 export function TabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <nav className="storm-nav">
-      <ul className="storm-nav-list">
+    <nav className="shine-nav">
+      <ul className="shine-nav-list">
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           const Icon = tab.icon;

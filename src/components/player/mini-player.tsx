@@ -20,7 +20,7 @@ export function MiniPlayer() {
   if (!track) return null;
 
   return (
-    <div className="storm-mini pointer-events-none absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-2 pb-2">
+    <div className="shine-mini pointer-events-none absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-2 pb-2">
       <div className="pointer-events-auto overflow-hidden rounded-[20px] bg-surface/90 shadow-[0_8px_32px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-2xl transition-transform active:scale-[0.98]">
         <Progress key={track.id} compact />
         <div className="flex items-center gap-2 px-3 py-2.5">

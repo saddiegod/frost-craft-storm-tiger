@@ -30,13 +30,19 @@ export function persistSoon(get: () => LibraryState) {
   }, 400);
 }
 
+export let videoOwnsMediaSession = false;
+
+export function claimVideoMediaSession(active: boolean) {
+  videoOwnsMediaSession = active;
+}
+
 export function applyMedia(get: () => LibraryState) {
   const { currentId, tracks } = get();
   const track = tracks.find((t) => t.id === currentId) ?? null;
   void (async () => {
     const cover = track?.hasCover ? await objectUrlForCover(track.id, () => getCover(track.id)).catch(() => null) : null;
     const s = get();
-    if (s.currentId !== currentId) return;
+    if (s.currentId !== currentId || videoOwnsMediaSession) return;
     syncMediaSession(track, s.isPlaying, s.currentTime, s.duration || track?.duration || 0, cover, {
       play: () => { if (!get().isPlaying) void get().togglePlay(); },
       pause: () => { if (get().isPlaying) void get().togglePlay(); },

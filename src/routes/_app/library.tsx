@@ -109,12 +109,12 @@ function LibraryPage() {
         {filter === "songs" || filter === "downloads"
           ? <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                {sorted.map((track) => <div key={track.id} id={indexEntries.get(letterOf(track.title)) === track.id ? "storm-letter-" + letterOf(track.title) : undefined}>
+                {sorted.map((track) => <div key={track.id} id={indexEntries.get(letterOf(track.title)) === track.id ? "shine-letter-" + letterOf(track.title) : undefined}>
                   <TrackRow track={track} queue={ids} showAlbum />
                 </div>)}
               </div>
               {sort === "title" && letters.length > 1 && <nav aria-label="Índice alfabético" className="sticky top-2 max-h-[55dvh] overflow-y-auto">
-                {letters.map((letter) => <button key={letter} className="block min-h-7 min-w-8 text-xs text-accent" onClick={() => document.getElementById("storm-letter-" + letter)?.scrollIntoView({ block: "start" })}>{letter}</button>)}
+                {letters.map((letter) => <button key={letter} className="block min-h-7 min-w-8 text-xs text-accent" onClick={() => document.getElementById("shine-letter-" + letter)?.scrollIntoView({ block: "start" })}>{letter}</button>)}
               </nav>}
             </div>
           : null}

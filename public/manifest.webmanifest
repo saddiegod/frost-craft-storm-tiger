@@ -1,10 +1,10 @@
 {
-  "name": "Storm",
-  "short_name": "Storm",
+  "name": "SHINE",
+  "short_name": "SHINE",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#10101c",
+  "theme_color": "#10101c",
   "icons": [
     {
       "src": "/icon-192.png",

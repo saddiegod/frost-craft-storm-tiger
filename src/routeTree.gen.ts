@@ -15,9 +15,10 @@ import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppPlaylistsRouteImport } from './routes/_app/playlists'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppVideosRouteImport } from './routes/_app/videos'
 import { Route as AppAlbumIdRouteImport } from './routes/_app/album.$id'
 import { Route as AppArtistIdRouteImport } from './routes/_app/artist.$id'
-import { Route as AppPlaylistsIdRouteImport } from './routes/_app/playlists.$id'
+import { Route as AppPlaylistsIdRouteImport } from './routes/_app/playlists_.$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -48,6 +49,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppVideosRoute = AppVideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAlbumIdRoute = AppAlbumIdRouteImport.update({
   id: '/album/$id',
   path: '/album/$id',
@@ -59,26 +65,28 @@ const AppArtistIdRoute = AppArtistIdRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppPlaylistsIdRoute = AppPlaylistsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppPlaylistsRoute,
+  id: '/playlists_/$id',
+  path: '/playlists/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/library': typeof AppLibraryRoute
-  '/playlists': typeof AppPlaylistsRouteWithChildren
+  '/playlists': typeof AppPlaylistsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
+  '/videos': typeof AppVideosRoute
   '/album/$id': typeof AppAlbumIdRoute
   '/artist/$id': typeof AppArtistIdRoute
   '/playlists/$id': typeof AppPlaylistsIdRoute
 }
 export interface FileRoutesByTo {
   '/library': typeof AppLibraryRoute
-  '/playlists': typeof AppPlaylistsRouteWithChildren
+  '/playlists': typeof AppPlaylistsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
+  '/videos': typeof AppVideosRoute
   '/': typeof AppIndexRoute
   '/album/$id': typeof AppAlbumIdRoute
   '/artist/$id': typeof AppArtistIdRoute
@@ -88,13 +96,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/library': typeof AppLibraryRoute
-  '/_app/playlists': typeof AppPlaylistsRouteWithChildren
+  '/_app/playlists': typeof AppPlaylistsRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/videos': typeof AppVideosRoute
   '/_app/': typeof AppIndexRoute
   '/_app/album/$id': typeof AppAlbumIdRoute
   '/_app/artist/$id': typeof AppArtistIdRoute
-  '/_app/playlists/$id': typeof AppPlaylistsIdRoute
+  '/_app/playlists_/$id': typeof AppPlaylistsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/playlists'
     | '/search'
     | '/settings'
+    | '/videos'
     | '/album/$id'
     | '/artist/$id'
     | '/playlists/$id'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
     | '/playlists'
     | '/search'
     | '/settings'
+    | '/videos'
     | '/'
     | '/album/$id'
     | '/artist/$id'
@@ -124,10 +135,11 @@ export interface FileRouteTypes {
     | '/_app/playlists'
     | '/_app/search'
     | '/_app/settings'
+    | '/_app/videos'
     | '/_app/'
     | '/_app/album/$id'
     | '/_app/artist/$id'
-    | '/_app/playlists/$id'
+    | '/_app/playlists_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,6 +190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/videos': {
+      id: '/_app/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof AppVideosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/album/$id': {
       id: '/_app/album/$id'
       path: '/album/$id'
@@ -192,46 +211,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppArtistIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/playlists/$id': {
-      id: '/_app/playlists/$id'
-      path: '/$id'
+    '/_app/playlists_/$id': {
+      id: '/_app/playlists_/$id'
+      path: '/playlists/$id'
       fullPath: '/playlists/$id'
       preLoaderRoute: typeof AppPlaylistsIdRouteImport
-      parentRoute: typeof AppPlaylistsRoute
+      parentRoute: typeof AppRoute
     }
   }
 }
 
-interface AppPlaylistsRouteChildren {
-  AppPlaylistsIdRoute: typeof AppPlaylistsIdRoute
-}
-
-const AppPlaylistsRouteChildren: AppPlaylistsRouteChildren = {
-  AppPlaylistsIdRoute: AppPlaylistsIdRoute,
-}
-
-const AppPlaylistsRouteWithChildren = AppPlaylistsRoute._addFileChildren(
-  AppPlaylistsRouteChildren,
-)
-
 interface AppRouteChildren {
   AppLibraryRoute: typeof AppLibraryRoute
-  AppPlaylistsRoute: typeof AppPlaylistsRouteWithChildren
+  AppPlaylistsRoute: typeof AppPlaylistsRoute
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppVideosRoute: typeof AppVideosRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAlbumIdRoute: typeof AppAlbumIdRoute
   AppArtistIdRoute: typeof AppArtistIdRoute
+  AppPlaylistsIdRoute: typeof AppPlaylistsIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppLibraryRoute: AppLibraryRoute,
-  AppPlaylistsRoute: AppPlaylistsRouteWithChildren,
+  AppPlaylistsRoute: AppPlaylistsRoute,
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppVideosRoute: AppVideosRoute,
   AppIndexRoute: AppIndexRoute,
   AppAlbumIdRoute: AppAlbumIdRoute,
   AppArtistIdRoute: AppArtistIdRoute,
+  AppPlaylistsIdRoute: AppPlaylistsIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

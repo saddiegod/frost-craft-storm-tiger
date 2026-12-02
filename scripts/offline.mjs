@@ -10,7 +10,7 @@ const paths = (await readdir(directory, { recursive: true, withFileTypes: true }
   .sort();
 const hash = createHash("sha256");
 for (const path of paths) hash.update(await readFile(new URL(path.slice(1), directory)));
-const cache = "storm-shell-" + hash.digest("hex").slice(0, 16);
+const cache = "shine-shell-" + hash.digest("hex").slice(0, 16);
 
 await writeFile(new URL("sw.js", directory), `
 const CACHE = ${JSON.stringify(cache)};

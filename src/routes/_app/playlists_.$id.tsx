@@ -1,7 +1,8 @@
+import { Sheet } from "@/components/ui/sheet";
 import { categorizedPlaylists } from "@/lib/store/smart-playlists";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Play, Shuffle, Trash2 } from "lucide-react";
+import { Play, Plus, Shuffle, Trash2 } from "lucide-react";
 import { CoverArt } from "@/components/cover-art";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { smartTrackIds, useLibraryStore } from "@/lib/store/library-store";
 import { formatTime } from "@/lib/utils";
 
-export const Route = createFileRoute("/_app/playlists/$id")({
+export const Route = createFileRoute("/_app/playlists_/$id")({
   component: PlaylistDetail,
 });
 
@@ -25,6 +26,10 @@ function PlaylistDetail() {
   const reorderPlaylist = useLibraryStore((s) => s.reorderPlaylist);
   const navigate = useNavigate();
   const playlist = playlists.find((p) => p.id === id) ?? categorizedPlaylists(tracks).find((p) => p.id === id);
+  const [adding, setAdding] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(playlist?.name ?? "");
   const [description, setDescription] = useState(playlist?.description ?? "");
@@ -85,6 +90,9 @@ function PlaylistDetail() {
 
         {!playlist.smart ? (
           <div className="mt-4 flex gap-2">
+            <Button variant="subtle" onClick={() => { setSelected([]); setSaveError(false); setAdding(true); }}>
+              <Plus size={17} /> Añadir canciones
+            </Button>
             <Button variant="ghost" onClick={() => setEditing((v) => !v)}>
               {editing ? "Cerrar" : "Editar"}
             </Button>
@@ -125,11 +133,37 @@ function PlaylistDetail() {
           </form>
         ) : null}
 
+        <Sheet open={adding} onOpenChange={(open) => { if (!saving) setAdding(open); }} title="Añadir canciones">
+          <form className="grid gap-3 pb-4" onSubmit={async (event) => {
+            event.preventDefault();
+            if (!selected.length || saving) return;
+            setSaving(true);
+            setSaveError(false);
+            try {
+              const live = useLibraryStore.getState().playlists.find((entry) => entry.id === playlist.id);
+              if (!live) throw new Error("Playlist no disponible");
+              await updatePlaylist(playlist.id, { trackIds: [...new Set([...live.trackIds, ...selected])] });
+              setAdding(false);
+            } catch { setSaveError(true); }
+            finally { setSaving(false); }
+          }}>
+            {tracks.filter((track) => !ids.includes(track.id)).map((track) =>
+              <label key={track.id} className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" className="size-5 accent-accent" checked={selected.includes(track.id)}
+                  onChange={(event) => setSelected(event.currentTarget.checked ? [...selected, track.id] : selected.filter((id) => id !== track.id))} />
+                <span>{track.title} <span className="text-muted">· {track.artist}</span></span>
+              </label>)}
+            {tracks.every((track) => ids.includes(track.id)) && <p className="text-sm text-muted">No hay más canciones en tu biblioteca.</p>}
+            {saveError && <p role="alert" className="text-sm text-accent">No se pudo guardar la playlist.</p>}
+            <Button type="submit" disabled={!selected.length || saving}>Añadir selección</Button>
+          </form>
+        </Sheet>
+
         <div className="mt-6">
           {list.length === 0 ? (
             <EmptyState
               title="Lista vacía."
-              body="Mantén pulsada una canción y elige Añadir a playlist."
+              body={playlist.smart ? "Las canciones que coincidan aparecerán aquí." : "Usa Añadir canciones para armar tu playlist."}
               compact
             />
           ) : (
