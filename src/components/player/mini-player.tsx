@@ -1,3 +1,7 @@
+import { useNavigate } from "@tanstack/react-router";
+import { Film } from "lucide-react";
+import { useVideoSession } from "@/lib/store/video-session";
+import { videoTitle } from "./video-library";
 import { useSwipe } from "./use-swipe";
 import { Progress } from "./progress";
 import { Heart, Pause, Play } from "lucide-react";
@@ -17,6 +21,22 @@ export function MiniPlayer() {
     const state = useLibraryStore.getState();
     void (delta < 0 ? state.next() : state.prev());
   });
+  const video = useVideoSession();
+  const navigate = useNavigate();
+  if (video.selected) return (
+    <div className="shine-mini shine-video-mini pointer-events-none absolute inset-x-0 z-40 px-2 pb-2">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-white/10 bg-surface px-3 py-2">
+        <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left" onClick={() => void navigate({ to: "/videos" })}>
+          <Film className="shrink-0 text-accent" size={20} />
+          <span className="min-w-0"><span className="block truncate text-sm font-semibold">{videoTitle(video.selected)}</span>
+          <span className="block text-xs text-muted">{video.audioOnly ? "Solo audio" : "Video"} · {video.playing ? "Reproduciendo" : "En pausa"}</span></span>
+        </button>
+        <button type="button" className="grid size-11 place-items-center rounded-full text-fg" aria-label={video.playing ? "Pausar video" : "Reanudar video"} onClick={video.toggle ?? undefined}>
+          {video.playing ? <Pause size={21} /> : <Play size={21} />}
+        </button>
+      </div>
+    </div>
+  );
   if (!track) return null;
 
   return (
@@ -28,7 +48,7 @@ export function MiniPlayer() {
             <CoverArt track={track} size="xs" rounded="rounded-md" spinning={isPlaying} className="shadow-md" />
             <span className="min-w-0 flex-1 flex flex-col justify-center">
               <span className="block truncate text-[15px] font-semibold tracking-tight text-fg leading-tight">{track.title}</span>
-              <span className="block truncate text-[13px] font-medium text-muted/80 leading-tight mt-0.5">{track.artist}</span>
+              <span className="block truncate text-[13px] font-medium text-muted/80 leading-tight mt-0.5">{track.artist} · {isPlaying ? "Reproduciendo" : "En pausa"}</span>
             </span>
           </button>
           <button

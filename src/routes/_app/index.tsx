@@ -1,3 +1,6 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useVideoSession } from "@/lib/store/video-session";
+import { videoTitle } from "@/components/player/video-library";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Heart, Send, Settings, Play, Library, ListMusic } from "lucide-react";
@@ -14,6 +17,8 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function HomePage() {
+  const recentVideo = useVideoSession((state) => state.recent);
+  const navigate = useNavigate();
   const tracks = useLibraryStore((s) => s.tracks);
   const [kicker, setKicker] = useState("Hoy");
 
@@ -39,7 +44,7 @@ function HomePage() {
 
   return (
     <div className="pb-8">
-      <header className="shine-home px-5 pb-6 pt-[max(24px,env(safe-area-inset-top))]">
+      <header className="shine-home px-5 pb-6 pt-[calc(16px+env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
           <p className="shine-kicker">{kicker}</p>
           <div className="flex items-center gap-2">
@@ -75,6 +80,13 @@ function HomePage() {
         <Link to="/playlists/$id" params={{ id: "smart_favorites" }} className="shine-shortcut"><Heart className="size-4 text-accent" /> Favoritos</Link>
         <Link to="/playlists" className="shine-shortcut"><ListMusic className="size-4 text-accent" /> Playlists</Link>
       </div>
+      {recentVideo && <button className="shine-resume mx-5 mt-4 flex items-center gap-3 rounded-3xl text-left" onClick={() => {
+        void navigate({ to: "/videos" });
+        void useVideoSession.getState().open?.(recentVideo, true);
+      }}>
+        {recentVideo.thumbnail && <img className="h-12 w-20 rounded-lg object-cover" src={recentVideo.thumbnail} alt="" />}
+        <span className="min-w-0"><span className="shine-kicker block">Continuar viendo</span><span className="block truncate">{videoTitle(recentVideo)}</span></span>
+      </button>}
       <ListeningRoom tracks={tracks} />
       {tracks.length > 0 && <>
       {recentAlbums.length > 0 ? (

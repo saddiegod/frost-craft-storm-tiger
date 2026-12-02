@@ -1,5 +1,9 @@
+import { VideoLibrary } from "@/components/player/video-library";
+import { useVideoSession } from "@/lib/store/video-session";
+import { ImportMenu } from "@/components/import-menu";
+import { StorageHint } from "@/components/storage-hint";
 import { useEffect, type ReactNode } from "react";
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import { TabBar } from "@/components/layout/tab-bar";
 import { MiniPlayer } from "@/components/player/mini-player";
 import { FullPlayer } from "@/components/player/full-player";
@@ -12,6 +16,8 @@ import { cn } from "@/lib/utils";
 export function AppShell({ children }: { children?: ReactNode }) {
   const hydrate = useLibraryStore((s) => s.hydrate);
   const hydrated = useLibraryStore((s) => s.hydrated);
+  const videoPage = useRouterState({ select: (state) => state.location.pathname === "/videos" });
+  const video = useVideoSession((state) => state.selected);
   const currentId = useLibraryStore((s) => s.currentId);
   const toast = useLibraryStore((s) => s.toast);
   const clearToast = useLibraryStore((s) => s.clearToast);
@@ -30,7 +36,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   return (
     <div className="shine-frame" onContextMenu={(event) => {
-      if (!(event.target instanceof Element) || !event.target.closest("input, textarea, [contenteditable]")) event.preventDefault();
+      if (event.target instanceof Element && event.target.closest("a[href^='#'], button, summary, [role=slider]")) event.preventDefault();
     }}>
       <div className="shine-phone">
         {!hydrated ? (
@@ -40,14 +46,19 @@ export function AppShell({ children }: { children?: ReactNode }) {
             <div
               className={cn(
                 "shine-content absolute inset-x-0 top-0 bottom-[5rem] overflow-y-auto hide-scroll",
-                currentId && "shine-has-player bottom-[calc(8.25rem+env(safe-area-inset-bottom))]",
+                (currentId || video) && "shine-has-player",
+                video && "shine-has-video",
               )}
             >
+              <div hidden={!videoPage}><VideoLibrary /></div>
               {children ?? <Outlet />}
+              <StorageHint />
+              <footer className="px-5 pt-5 pb-14 text-center text-xs text-muted">Hecho por Diego Domínguez</footer>
             </div>
             <MiniPlayer />
             <TabBar />
-            <FullPlayer />
+            <ImportMenu />
+            {!video && <FullPlayer />}
             <QueueSheet />
             <PlayerOverlays />
             <ContextSheet />

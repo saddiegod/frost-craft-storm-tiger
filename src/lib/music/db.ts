@@ -158,7 +158,7 @@ export const defaultSession = (): PlaybackSession => ({
   volume: 0.9,
 });
 
-export type LocalVideo = { id: string; name: string; size: number; addedAt: number };
+export type LocalVideo = { id: string; name: string; size: number; addedAt: number; title?: string; thumbnail?: string; duration?: number; position?: number; viewedAt?: number };
 
 const VIDEO_INDEX = "video-library";
 
@@ -186,5 +186,25 @@ export async function changeVideo(video: LocalVideo, file?: Blob): Promise<Local
     };
     transaction.oncomplete = () => resolve(videos);
     transaction.onabort = () => reject(transaction.error ?? new Error("No se pudo guardar el video"));
+  });
+}
+
+export async function saveVideoDetails(id: string, patch: Partial<LocalVideo>): Promise<LocalVideo | undefined> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("kv", "readwrite");
+    const index = transaction.objectStore("kv");
+    const read = index.get(VIDEO_INDEX);
+    let saved: LocalVideo | undefined;
+    read.onsuccess = () => {
+      const videos = (read.result ?? []) as LocalVideo[];
+      const at = videos.findIndex((video) => video.id === id);
+      if (at < 0) return;
+      saved = { ...videos[at]!, ...patch };
+      videos[at] = saved;
+      index.put(videos, VIDEO_INDEX);
+    };
+    transaction.oncomplete = () => resolve(saved);
+    transaction.onabort = () => reject(transaction.error);
   });
 }

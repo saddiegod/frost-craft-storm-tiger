@@ -73,7 +73,7 @@ export function TrackRow({ track, queue, subtitle, index, showAlbum }: Props) {
         ) : null}
       </button>
       <button type="button" className="min-w-0 flex-1 text-left" onClick={onPlay}>
-        <p className={cn("truncate text-[15px] leading-tight", active ? "text-accent" : "text-fg")}>{track.title}</p>
+        <p className={cn("select-text truncate text-[15px] leading-tight", active ? "text-accent" : "text-fg")}>{track.title}</p>
         <p className="mt-0.5 truncate text-xs text-muted">
           {subtitle ?? (showAlbum ? `${track.artist} · ${track.album}` : track.artist)}
         </p>

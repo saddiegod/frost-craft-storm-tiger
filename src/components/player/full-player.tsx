@@ -77,7 +77,7 @@ export function FullPlayer() {
           <ChevronDown className="size-6" />
         </button>
         <div className="flex flex-col items-center">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">REPRODUCIENDO</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">{isPlaying ? "REPRODUCIENDO" : "EN PAUSA"}</p>
           <p className="text-xs font-medium text-fg mt-0.5">{track.album !== "Álbum desconocido" ? track.album : "SHINE"}</p>
         </div>
         <button type="button" className="grid size-10 place-items-center rounded-full bg-surface/50 text-fg hover:bg-surface/80 transition-colors" onClick={() => setShowInfo(true, track.id)} aria-label="Información">
@@ -142,6 +142,7 @@ export function FullPlayer() {
 
         <div className="mt-2 mb-[max(8px,env(safe-area-inset-bottom))] flex items-center justify-between px-2 bg-white/5 backdrop-blur-lg rounded-2xl py-2 shadow-inner border border-white/5">
           <IconAction icon={ListMusic} label="Cola" onClick={() => setShowQueue(true)} />
+          <details className="min-w-0 flex-1 text-right"><summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-sm text-muted">Más</summary><div className="flex flex-wrap justify-end gap-3 px-2">
           <IconAction icon={Mic2} label="Letra" onClick={() => setShowLyrics(true)} />
           {supportsEqualizer() ? <IconAction icon={SlidersHorizontal} label="EQ" onClick={() => setShowEq(true)} /> : null}
           <IconAction icon={SlidersHorizontal} label="Pista" onClick={() => setTools(true)} />
@@ -153,6 +154,7 @@ export function FullPlayer() {
               void shareTrack(track.id);
             }}
           />
+          </div></details>
         </div>
       </div>
       {tools && <TimelineTools key={track.id} track={track} open={tools} close={() => setTools(false)} />}

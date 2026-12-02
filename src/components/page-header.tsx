@@ -11,7 +11,7 @@ type Props = {
 
 export function PageHeader({ kicker, title, action, back }: Props) {
   return (
-    <header className="px-5 pt-[max(20px,env(safe-area-inset-top))] pb-4">
+    <header className="px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-4">
       {back ? (
         <Link to={back} className="mb-3 inline-flex h-10 items-center gap-1 text-sm text-muted">
           <ChevronLeft className="size-4" />

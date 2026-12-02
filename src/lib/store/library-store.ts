@@ -74,7 +74,7 @@ export type LibraryState = {
   error: string | null;
   toast: string | null;
   hydrate: () => Promise<void>;
-  importFiles: (files: FileList | File[]) => Promise<void>;
+  importFiles: (files: FileList | File[]) => Promise<string[]>;
   playTrack: (id: string, queue?: string[], options?: { repeat?: RepeatMode; index?: number; fade?: number }) => Promise<void>;
   togglePlay: () => Promise<void>;
   next: () => Promise<void>;
@@ -194,6 +194,8 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         }
       },
       onEnded: () => {
+        set({ isPlaying: false });
+        applyMedia(get);
         const { sleepEndOfTrack, repeat, loop } = get();
         if (sleepEndOfTrack) {
           audioEngine.pause();
@@ -262,7 +264,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   },
 
   importFiles: async (files) => {
-    if (get().importing) return;
+    if (get().importing) return [];
     const list = [...files].filter((file) => {
       const isAudioType = typeof file.type === "string" && file.type.startsWith("audio/");
       const isSupportedExt = /\.(mp3|m4a|aac|flac|wav|ogg|opus|aiff|aif)$/i.test(file.name || "");
@@ -271,7 +273,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
     if (list.length === 0) {
       set({ toast: "No se encontraron archivos de audio" });
-      return;
+      return [];
     }
     set({ importing: true, importProgress: { done: 0, total: list.length } });
     const added: Track[] = [];
@@ -332,6 +334,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       toast: toastMsg,
     });
     persistSoon(get);
+    return added.map((track) => track.id);
   },
 
   toggleFavorite: async (id) => {
