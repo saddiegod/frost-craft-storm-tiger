@@ -3,7 +3,7 @@ import { useLibraryStore } from "@/lib/store/library-store";
 import { useVideoSession } from "@/lib/store/video-session";
 import { saveVideoDetails } from "@/lib/music/db";
 import { useEffect, useRef, useState } from "react";
-import { Film, Headphones, PictureInPicture2, Plus } from "lucide-react";
+import { Film, Headphones, PictureInPicture2, Plus, Send } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { changeVideo, getAudio, listVideos, type LocalVideo } from "@/lib/music/db";
@@ -219,6 +219,15 @@ export function VideoLibrary() {
     <PageHeader kicker="SHINE" title="Videos" action={<Button disabled={busy} onClick={() => upload.current?.click()}>
       <Plus size={18} /> Importar
     </Button>} />
+    <details className="shine-import mx-5 mb-4">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium">
+        <Send className="size-4 text-accent" /> Importar video desde Telegram
+      </summary>
+      <div className="px-3 pb-3">
+        <p className="text-sm text-muted">Guarda el video del bot en Archivos y toca Importar en SHINE.</p>
+        <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent" href="https://t.me/Topsaversbot" target="_blank" rel="noopener noreferrer">Abrir Top Savers en Telegram</a>
+      </div>
+    </details>
     <input ref={upload} type="file" accept="video/*,.mp4,.mov,.m4v,.webm" hidden onChange={async (event) => {
       const file = event.currentTarget.files?.[0];
       event.currentTarget.value = "";

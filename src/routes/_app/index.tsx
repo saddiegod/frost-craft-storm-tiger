@@ -61,8 +61,8 @@ function HomePage() {
             <Send className="size-4 text-accent" /> Importar desde Telegram
           </summary>
           <div className="px-3 pb-3">
-            <p className="text-sm leading-relaxed text-muted">Guarda el archivo que te entrega el bot en Archivos. En SHINE, usa Añadir música para audio o abre Videos para importar un video.</p>
-            <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent" href="https://t.me/Topsaversbot" target="_blank" rel="noopener noreferrer">Abrir Top Savers en Telegram</a>
+            <p className="text-sm leading-relaxed text-muted">Guarda el audio del bot en Archivos. En SHINE, toca Añadir música para importarlo.</p>
+            <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent" href="https://t.me/DeezLoadApp" target="_blank" rel="noopener noreferrer">Abrir DeezLoad en Telegram</a>
           </div>
         </details>
       </header>
