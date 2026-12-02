@@ -76,11 +76,11 @@ export function VideoLibrary() {
     updateSession({ recent });
   }, [library, updateSession]);
 
-  async function open(file: LocalVideo, play = false) {
+  async function open(file: LocalVideo, play = false, temporaryFile?: File) {
     const request = ++loadRequest.current;
     video.current?.pause();
     audio.current?.pause();
-    const stored = await getAudio(file.id).catch(() => undefined);
+    const stored = temporaryFile ?? await getAudio(file.id).catch(() => undefined);
     if (request !== loadRequest.current) return;
     if (!stored) { setError("El archivo ya no está disponible."); return; }
     const position = file.position ?? 0;
@@ -231,7 +231,10 @@ export function VideoLibrary() {
       const record = { id: "video:" + crypto.randomUUID(), name: file.name, size: file.size, addedAt: Date.now() };
       try { setLibrary(await changeVideo(record, file)); updateSession({ imported: record });
         void probeVideo(file).then((details) => remember(record, details)); }
-      catch { setError("No se pudo guardar el video. Comprueba que haya espacio disponible."); }
+      catch {
+        await open(record, false, file);
+        setError("El navegador no pudo guardar este archivo. Puedes reproducirlo ahora, pero tendrás que volver a seleccionarlo al cerrar SHINE.");
+      }
       finally { setBusy(false); }
     }} />
     {error && <p className="mx-5 my-2 rounded-xl bg-elevated p-3 text-sm text-accent" role="alert">{error}</p>}
