@@ -9,6 +9,7 @@ const paths = (await readdir(directory, { recursive: true, withFileTypes: true }
   .map(entry => "/" + relative(fileURLToPath(directory), entry.parentPath + "/" + entry.name))
   .sort();
 const hash = createHash("sha256");
+hash.update(await readFile(new URL(import.meta.url)));
 for (const path of paths) hash.update(await readFile(new URL(path.slice(1), directory)));
 const cache = "shine-shell-" + hash.digest("hex").slice(0, 16);
 
@@ -16,7 +17,7 @@ await writeFile(new URL("sw.js", directory), `
 const CACHE = ${JSON.stringify(cache)};
 const ASSETS = ${JSON.stringify(paths)};
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: "reload" })))));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
