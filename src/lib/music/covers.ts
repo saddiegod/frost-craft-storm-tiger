@@ -89,7 +89,10 @@ export async function objectUrlForCover(id: string, loader: () => Promise<Blob |
   const blob = await loader();
   if (!blob) return null;
   const url = URL.createObjectURL(blob);
+  const concurrent = urlCache.get(id);
+  if (concurrent) { URL.revokeObjectURL(url); return concurrent; }
   urlCache.set(id, url);
+  if (urlCache.size > 20) revokeCoverUrl(urlCache.keys().next().value!);
   return url;
 }
 
@@ -104,7 +107,10 @@ export function revokeCoverUrl(id: string) {
 export function cachedGenerativeCover(seed: string): string {
   const hit = generativeCache.get(seed);
   if (hit) return hit;
-  const url = generativeCoverDataUrl(seed);
-  if (url) generativeCache.set(seed, url);
+  const url = generativeCoverDataUrl(seed, 160);
+  if (url) {
+    generativeCache.set(seed, url);
+    if (generativeCache.size > 192) generativeCache.delete(generativeCache.keys().next().value!);
+  }
   return url;
 }

@@ -50,13 +50,16 @@ function readDuration(file: File): Promise<number> {
     audio.preload = "metadata";
     const url = URL.createObjectURL(file);
     const finish = (value: number) => {
+      clearTimeout(timeout);
+      audio.onloadedmetadata = null;
+      audio.onerror = null;
       URL.revokeObjectURL(url);
       audio.src = "";
       resolve(Number.isFinite(value) ? value : 0);
     };
     audio.onloadedmetadata = () => finish(audio.duration);
     audio.onerror = () => finish(0);
-    window.setTimeout(() => finish(audio.duration || 0), 4000);
+    const timeout = window.setTimeout(() => finish(audio.duration || 0), 4000);
     audio.src = url;
   });
 }
@@ -100,7 +103,7 @@ export async function parseTrackFile(file: File): Promise<ParsedMetadata> {
       duration: Number.isFinite(duration) ? duration : 0,
       trackNumber: asNumber(tags.track?.no),
       format,
-      mimeType: parsed.format.codec ? mimeType : mimeType,
+      mimeType,
       cover,
     };
   } catch (error) {

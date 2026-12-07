@@ -96,6 +96,7 @@ export type PlaybackSession = {
 };
 
 export type AppSettings = {
+  radio?: boolean;
   eqPreset: EqPresetId;
   eqGains: number[];
   accent: string;

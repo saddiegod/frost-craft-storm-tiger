@@ -30,7 +30,7 @@ export function createQueueActions(set: StoreApi<LibraryState>["setState"], get:
 
     removeFromQueue: (queueIndex) => {
       const queue = [...get().queue];
-      if (queueIndex === get().index) return;
+      if (!Number.isInteger(queueIndex) || queueIndex < 0 || queueIndex >= queue.length || queueIndex === get().index) return;
       queue.splice(queueIndex, 1);
       const index = get().index > queueIndex ? get().index - 1 : get().index;
       set({ queue, index });

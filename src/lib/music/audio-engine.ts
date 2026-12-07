@@ -7,7 +7,9 @@ type EngineCallbacks = {
   onEnded: () => void;
   onPlay: () => void;
   onPause: () => void;
-  onError: (message: string) => void;
+  onError: (message: string, code?: string) => void;
+  onWaiting?: () => void;
+  onCanPlay?: () => void;
 };
 
 // iOS can suspend a Web Audio graph even when an audio element could keep playing.
@@ -65,10 +67,19 @@ export class AudioEngine {
     audio.addEventListener("loadedmetadata", syncMetadata);
     audio.addEventListener("durationchange", syncMetadata);
     audio.addEventListener("ended", () => { if (this.audio === audio) this.callbacks?.onEnded(); });
-    audio.addEventListener("play", () => { if (this.audio === audio) this.callbacks?.onPlay(); });
-    audio.addEventListener("pause", () => { if (this.audio === audio) this.callbacks?.onPause(); });
+    audio.addEventListener("playing", () => {
+      if (this.audio === audio && !audio.paused && !audio.ended) this.callbacks?.onPlay();
+    });
+    for (const event of ["waiting", "stalled"]) audio.addEventListener(event, () => {
+      if (this.audio === audio && !audio.paused && !audio.ended && audio.readyState < 3) this.callbacks?.onWaiting?.();
+    });
+    audio.addEventListener("canplay", () => { if (this.audio === audio) this.callbacks?.onCanPlay?.(); });
+    audio.addEventListener("pause", () => { if (this.audio === audio && audio.paused) this.callbacks?.onPause(); });
     audio.addEventListener("error", () => {
-      if (this.audio === audio) this.callbacks?.onError("No se pudo reproducir este archivo.");
+      if (this.audio !== audio || !audio.error) return;
+      const code = audio.error.code;
+      this.callbacks?.onError(code === 4 ? "Formato incompatible o archivo ilegible." :
+        code === 3 ? "El navegador no pudo decodificar el archivo." : "No se pudo cargar el audio.", "media-" + code);
     });
     return audio;
   }
@@ -191,16 +202,21 @@ export class AudioEngine {
   async play() {
     const audio = this.ensureAudio();
     const version = this.loadVersion;
-    if (supportsEqualizer()) void this.ensureGraph();
+    if (supportsEqualizer() && (this.graphReady || this.gains.some(Boolean))) void this.ensureGraph().catch(() => {});
     try {
       await audio.play();
       return version === this.loadVersion && !audio.paused;
     } catch (error) {
       if (version !== this.loadVersion) return false;
-      const message = error instanceof Error ? error.message : "No se pudo iniciar la reproducción";
-      this.callbacks?.onError(message);
+      const name = error instanceof Error ? error.name : "UnknownError";
+      if (name !== "AbortError" && !audio.error) this.callbacks?.onError(
+        name === "NotAllowedError" ? "El sistema pausó el audio. Toca Reproducir para continuar." : "No se pudo iniciar la reproducción.", name);
       return false;
     }
+  }
+
+  enableGraph() {
+    if (supportsEqualizer()) void this.ensureGraph().catch(() => {});
   }
 
   pause() {

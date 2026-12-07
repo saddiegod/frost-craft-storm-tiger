@@ -48,7 +48,6 @@ export function VideoLibrary() {
 
   useEffect(() => { void listVideos().then(setLibrary).catch(() => setError("No se pudo abrir tu biblioteca de videos.")); }, []);
   useEffect(() => {
-    const music = audioEngine.element;
     const stop = () => {
       if (!useVideoSession.getState().selected) return;
       claimVideoMediaSession(false);
@@ -57,9 +56,9 @@ export function VideoLibrary() {
       audio.current?.pause();
       applyMedia(useLibraryStore.getState);
     };
-    music.addEventListener("play", stop);
+    updateSession({ release: stop });
     return () => {
-      music.removeEventListener("play", stop);
+      updateSession({ release: null });
       claimVideoMediaSession(false);
       if (navigator.mediaSession && !useLibraryStore.getState().currentId) {
         navigator.mediaSession.metadata = null;

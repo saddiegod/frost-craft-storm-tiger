@@ -14,8 +14,8 @@ type Props = {
 };
 
 export function TrackRow({ track, queue, subtitle, index, showAlbum }: Props) {
-  const currentId = useLibraryStore((s) => s.currentId);
-  const isPlaying = useLibraryStore((s) => s.isPlaying);
+  const active = useLibraryStore((s) => s.currentId === track.id);
+  const isPlaying = useLibraryStore((s) => s.isPlaying && s.currentId === track.id);
   const playTrack = useLibraryStore((s) => s.playTrack);
   const togglePlay = useLibraryStore((s) => s.togglePlay);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
@@ -24,7 +24,6 @@ export function TrackRow({ track, queue, subtitle, index, showAlbum }: Props) {
   const held = useRef(false);
   const clearHold = () => window.clearTimeout(hold.current);
   useEffect(() => () => window.clearTimeout(hold.current), []);
-  const active = currentId === track.id;
 
   const onPlay = () => {
     if (active) void togglePlay();
@@ -34,7 +33,7 @@ export function TrackRow({ track, queue, subtitle, index, showAlbum }: Props) {
   return (
     <div
       className={cn(
-        "group flex items-center gap-3 rounded-lg px-2 py-2 -mx-2 transition-colors duration-150",
+        "shine-track-row group flex items-center gap-3 rounded-lg px-2 py-2 -mx-2 transition-colors duration-150",
         active ? "bg-elevated" : "hover:bg-elevated/70",
       )}
       onContextMenu={(event) => {

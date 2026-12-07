@@ -40,6 +40,7 @@ export function FullPlayer() {
   const close = useLibraryStore((s) => s.closePlayer);
   const tracks = useLibraryStore((s) => s.tracks);
   const currentId = useLibraryStore((s) => s.currentId);
+  const playbackStatus = useLibraryStore((s) => s.playbackStatus);
   const isPlaying = useLibraryStore((s) => s.isPlaying);
   const shuffle = useLibraryStore((s) => s.shuffle);
   const repeat = useLibraryStore((s) => s.repeat);
@@ -77,7 +78,7 @@ export function FullPlayer() {
           <ChevronDown className="size-6" />
         </button>
         <div className="flex flex-col items-center">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">{isPlaying ? "REPRODUCIENDO" : "EN PAUSA"}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">{isPlaying ? "REPRODUCIENDO" : playbackStatus === "loading" || playbackStatus === "waiting" ? "CARGANDO…" : playbackStatus === "interrupted" ? "INTERRUMPIDA" : "EN PAUSA"}</p>
           <p className="text-xs font-medium text-fg mt-0.5">{track.album !== "Álbum desconocido" ? track.album : "SHINE"}</p>
         </div>
         <button type="button" className="grid size-10 place-items-center rounded-full bg-surface/50 text-fg hover:bg-surface/80 transition-colors" onClick={() => setShowInfo(true, track.id)} aria-label="Información">

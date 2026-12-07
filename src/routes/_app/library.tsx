@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlbumCard } from "@/components/album-card";
 import { EmptyState } from "@/components/empty-state";
@@ -41,8 +42,8 @@ function LibraryPage() {
   const sort = useLibraryStore((s) => s.sort);
   const setFilter = useLibraryStore((s) => s.setFilter);
   const setSort = useLibraryStore((s) => s.setSort);
-  const sorted = sortTracks(tracks, sort);
-  const ids = sorted.map((t) => t.id);
+  const sorted = useMemo(() => sortTracks(tracks, sort), [tracks, sort]);
+  const ids = useMemo(() => sorted.map((t) => t.id), [sorted]);
   const letterOf = (title: string) => {
     const letter = title.normalize("NFD").replace(/\p{M}/gu, "").trim().charAt(0).toUpperCase();
     return /^[A-Z]$/.test(letter) ? letter : "#";

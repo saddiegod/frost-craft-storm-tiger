@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { cachedGenerativeCover, objectUrlForCover } from "@/lib/music/covers";
+import { useEffect, useRef, useState } from "react";
+import { cachedGenerativeCover } from "@/lib/music/covers";
 import { getCover } from "@/lib/music/db";
 import type { Track } from "@/lib/music/types";
 import { cn } from "@/lib/utils";
@@ -21,29 +21,42 @@ const sizes = {
 };
 
 export function CoverArt({ track, size = "sm", spinning, className, rounded = "rounded-md" }: Props) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
   const seed = `${track?.artist ?? "shine"}::${track?.album ?? "music"}`;
 
   useEffect(() => {
+    if (!frame.current || !("IntersectionObserver" in window)) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), { rootMargin: "160px" });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const id = track?.hasCover ? track.id : undefined;
+  useEffect(() => {
+    let url: string | undefined;
     let cancelled = false;
-    if (!track) {
-      setSrc(cachedGenerativeCover(seed));
-      return;
-    }
-    if (!track.hasCover) {
-      setSrc(cachedGenerativeCover(seed));
-      return;
-    }
-    void objectUrlForCover(track.id, () => getCover(track.id)).then((url) => {
-      if (!cancelled) setSrc(url || cachedGenerativeCover(seed));
-    });
+    if (!visible) { setSrc(null); return; }
+    if (!id) { setSrc(cachedGenerativeCover(seed)); return; }
+    void getCover(id).then((blob) => {
+      if (cancelled) return;
+      url = blob ? URL.createObjectURL(blob) : undefined;
+      setSrc(url ?? cachedGenerativeCover(seed));
+    }).catch(() => { if (!cancelled) setSrc(cachedGenerativeCover(seed)); });
     return () => {
       cancelled = true;
+      if (url) URL.revokeObjectURL(url);
     };
-  }, [track, seed]);
+  }, [id, seed, visible]);
+
 
   return (
     <div
+      ref={frame}
       className={cn(
         "relative overflow-hidden bg-elevated shadow-[0_0_0_1px_rgb(243_241_236/0.08)]",
         rounded,

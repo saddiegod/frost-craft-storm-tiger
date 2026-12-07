@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
@@ -15,20 +15,23 @@ function SearchPage() {
   const tracks = useLibraryStore((s) => s.tracks);
   const playlists = useLibraryStore((s) => s.playlists);
   const [query, setQuery] = useState("");
-  const q = query.trim();
+  const q = useDeferredValue(query.trim());
+  const albumIndex = useMemo(() => groupAlbums(tracks), [tracks]);
+  const artistIndex = useMemo(() => groupArtists(tracks), [tracks]);
 
   const results = useMemo(() => {
+    if (!q) return { songHits: [], albums: [], artists: [], lists: [], genres: [] };
     const songHits = tracks.filter((t) => matchesQuery(t, q));
-    const albums = groupAlbums(tracks).filter(
+    const albums = albumIndex.filter(
       (a) => a.title.toLowerCase().includes(q.toLowerCase()) || a.artist.toLowerCase().includes(q.toLowerCase()),
     );
-    const artists = groupArtists(tracks).filter((a) => a.name.toLowerCase().includes(q.toLowerCase()));
+    const artists = artistIndex.filter((a) => a.name.toLowerCase().includes(q.toLowerCase()));
     const lists = playlists.filter(
       (p) => p.name.toLowerCase().includes(q.toLowerCase()) || p.description.toLowerCase().includes(q.toLowerCase()),
     );
     const genres = [...new Set(tracks.map((t) => t.genre).filter((g) => g && g.toLowerCase().includes(q.toLowerCase())))];
     return { songHits, albums, artists, lists, genres };
-  }, [tracks, playlists, q]);
+  }, [tracks, playlists, albumIndex, artistIndex, q]);
 
   return (
     <div className="pb-8">

@@ -292,3 +292,5 @@ html, body, .shine-content { overscroll-behavior: none; }
 }
 
 .shine-frame button .select-text { -webkit-user-select: text; user-select: text; }
+
+.shine-track-row { content-visibility: auto; contain-intrinsic-size: auto 56px; }

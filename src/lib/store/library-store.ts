@@ -1,3 +1,5 @@
+import { useVideoSession } from "./video-session";
+import { recordPlayback } from "./diagnostics";
 import { ensureSmartPlaylists, smartTrackIds } from "./smart-playlists";
 import { loopTarget, readWaveform, type Loop } from "@/lib/music/timeline";
 import { create } from "zustand";
@@ -9,10 +11,10 @@ import {
   getAllTracks,
   getAudio,
   kvGet,
-  putAudio,
-  putCover,
+  storeImportedTrack,
   putPlaylist,
   putTrack,
+  patchTrack,
   defaultSession,
   defaultSettings,
 } from "@/lib/music/db";
@@ -32,7 +34,8 @@ import {
   type Track,
 } from "@/lib/music/types";
 import { uniqueId } from "@/lib/utils";
-import { applyMedia, createPlaybackActions, persistSoon, playbackRequests } from "./playback";
+import { advance, applyMedia, createPlaybackActions, forgetPrepared, persistNow, persistSoon, playbackRequests,
+  prepareUpcoming, recoverPlayback, handlePlaybackError, wantsPlayback } from "./playback";
 import { createQueueActions } from "./queue-actions";
 
 type ContextTarget = { type: "track"; id: string } | { type: "playlist"; id: string } | null;
@@ -53,6 +56,10 @@ export type LibraryState = {
   queue: string[];
   index: number;
   isPlaying: boolean;
+  playbackStatus: "paused" | "loading" | "playing" | "waiting" | "interrupted" | "ended" | "error";
+  radioTrack: boolean;
+  pauseMusic: () => void;
+  setRadio: (enabled: boolean) => void;
   currentTime: number;
   duration: number;
   shuffle: boolean;
@@ -75,7 +82,7 @@ export type LibraryState = {
   toast: string | null;
   hydrate: () => Promise<void>;
   importFiles: (files: FileList | File[]) => Promise<string[]>;
-  playTrack: (id: string, queue?: string[], options?: { repeat?: RepeatMode; index?: number; fade?: number }) => Promise<void>;
+  playTrack: (id: string, queue?: string[], options?: { repeat?: RepeatMode; index?: number; fade?: number; automatic?: boolean; radio?: boolean }) => Promise<boolean>;
   togglePlay: () => Promise<void>;
   next: () => Promise<void>;
   prev: () => Promise<void>;
@@ -118,6 +125,8 @@ export function useLibrary() {
   return useLibraryStore();
 }
 
+let hydrating = false;
+
 export const useLibraryStore = create<LibraryState>((set, get) => ({
   ...createPlaybackActions(set, get),
   loop: null,
@@ -139,6 +148,8 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   queue: [],
   index: 0,
   isPlaying: false,
+  playbackStatus: "paused",
+  radioTrack: false,
   currentTime: 0,
   duration: 0,
   shuffle: false,
@@ -161,19 +172,41 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   toast: null,
 
   hydrate: async () => {
+    if (hydrating || get().hydrated) return;
+    hydrating = true;
     if (typeof window === "undefined") {
       set({ hydrated: true });
       return;
     }
     try {
+      let lastPositionSave = 0;
+      let lastSystemUpdate = 0;
+      const audioSession = (navigator as Navigator & { audioSession?: EventTarget & { type: string; state?: string } }).audioSession;
+      try { if (audioSession) audioSession.type = "playback"; } catch { /* Optional browser API. */ }
+      const recover = () => recoverPlayback(get);
+      audioSession?.addEventListener("statechange", () => {
+        if (audioSession.state === "active") recover();
+      });
+      window.addEventListener("pageshow", recover);
+      const save = () => { if (get().hydrated && get().currentId) persistNow(get); };
+      window.addEventListener("pagehide", save);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) save(); else recover(); });
       audioEngine.attach({
       onTime: (current, duration) => {
         const loop = get().isPlaying ? loopTarget(get().loop, current) : undefined;
         set({ currentTime: current, duration });
+        if (get().isPlaying && Date.now() - lastPositionSave > 5000) {
+          lastPositionSave = Date.now();
+          persistNow(get);
+        }
+        if (Date.now() - lastSystemUpdate > 3000) {
+          lastSystemUpdate = Date.now();
+          applyMedia(get);
+        }
         const { sleepUntil, sleepEndOfTrack, isPlaying } = get();
         if (sleepUntil && Date.now() >= sleepUntil && isPlaying) {
-          audioEngine.pause();
-          set({ isPlaying: false, sleepUntil: null, sleepEndOfTrack: false, toast: "Temporizador: reproducción detenida" });
+          get().pauseMusic();
+          set({ sleepUntil: null, sleepEndOfTrack: false, toast: "Temporizador: reproducción detenida" });
           return;
         }
         if (loop !== undefined && !sleepEndOfTrack) get().seek(loop);
@@ -189,37 +222,43 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           playbackRequests.attemptedFadeFor = playbackRequests.current + 1;
           void state.playTrack(nextId, state.queue, { index: nextIndex, fade: seconds }).finally(() => { playbackRequests.fading = false; });
         }
-        if (sleepEndOfTrack && duration > 0 && duration - current < 0.35 && isPlaying) {
-          // ended handler will pause via sleep flag
-        }
+
       },
       onEnded: () => {
-        set({ isPlaying: false });
-        applyMedia(get);
-        const { sleepEndOfTrack, repeat, loop } = get();
-        if (sleepEndOfTrack) {
-          audioEngine.pause();
-          set({ isPlaying: false, sleepEndOfTrack: false, toast: "Temporizador: fin de la canción" });
+        set({ isPlaying: false, playbackStatus: "ended" });
+        const { sleepEndOfTrack, sleepUntil, repeat, loop } = get();
+        if (sleepEndOfTrack || (sleepUntil && Date.now() >= sleepUntil)) {
+          get().pauseMusic();
+          set({ sleepEndOfTrack: false, sleepUntil: null, toast: "Temporizador: reproducción detenida" });
           return;
         }
-        if (loop?.end != null) { get().seek(loop.start); void audioEngine.play(); return; }
-        if (repeat === "one") {
-          audioEngine.seek(0);
+        if (!wantsPlayback) return;
+        if (loop?.end != null || repeat === "one") {
+          get().seek(loop?.start ?? 0);
           void audioEngine.play();
-          return;
-        }
-        void get().next();
+        } else void advance(get, true);
       },
       onPlay: () => {
-        set({ isPlaying: true });
+        useVideoSession.getState().release?.();
+        set({ isPlaying: true, playbackStatus: "playing" });
         applyMedia(get);
       },
       onPause: () => {
-        set({ isPlaying: false });
-        persistSoon(get);
+        if (audioEngine.element.ended || get().playbackStatus === "loading" || get().playbackStatus === "error") return;
+        set({ isPlaying: false, playbackStatus: wantsPlayback ? "interrupted" : "paused" });
+        if (wantsPlayback) recordPlayback("interrupted");
+        persistNow(get);
         applyMedia(get);
       },
-      onError: (message) => set({ error: message, isPlaying: false, toast: message }),
+      onWaiting: () => set({ isPlaying: false, playbackStatus: "waiting" }),
+      onCanPlay: recover,
+      onError: (message, code) => {
+        handlePlaybackError(code);
+        const duringPlayback = get().playbackStatus === "playing" || get().playbackStatus === "waiting";
+        set({ error: message, playbackStatus: code === "NotAllowedError" ? "interrupted" : "error", isPlaying: false, toast: message });
+        if (duringPlayback && code?.startsWith("media-") && wantsPlayback) void advance(get, true);
+        applyMedia(get);
+      },
     });
 
     const [tracks, playlists, session, settings] = await Promise.all([
@@ -236,11 +275,15 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const nextSettings = settings ?? defaultSettings();
     audioEngine.setVolume(restored.volume);
     audioEngine.setEq(nextSettings.eqPreset, nextSettings.eqGains);
+    const restoredTrack = tracks.find((track) => track.id === restored.currentId);
+    const restoredAudio = restoredTrack ? await getAudio(restoredTrack.id).catch(() => undefined) : undefined;
+    if (restoredAudio) audioEngine.load(restoredAudio, restored.position);
+    audioEngine.setSpeed(nextSettings.speed ?? 1);
     set({
       tracks,
       playlists: smart,
       settings: nextSettings,
-      currentId: restored.currentId,
+      currentId: restoredAudio ? restoredTrack?.id ?? null : null,
       queue: restored.queue,
       index: restored.index,
       currentTime: restored.position,
@@ -249,18 +292,11 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       volume: restored.volume,
       hydrated: true,
     });
-    if (restored.currentId) {
-      const request = playbackRequests.current;
-      const blob = await getAudio(restored.currentId);
-      if (request !== playbackRequests.current) return;
-      if (blob) audioEngine.load(blob, restored.position);
-      audioEngine.setSpeed(nextSettings.speed ?? 1);
-
-      applyMedia(get);
-    }
+    if (restored.currentId && !restoredAudio) set({ toast: "La última pista ya no está disponible." });
+    applyMedia(get);
     } catch {
       set({ hydrated: true, toast: "No se pudo restaurar la sesión anterior" });
-    }
+    } finally { hydrating = false; }
   },
 
   importFiles: async (files) => {
@@ -278,6 +314,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     set({ importing: true, importProgress: { done: 0, total: list.length } });
     const added: Track[] = [];
     let failedCount = 0;
+    let quotaHit = false;
     for (let i = 0; i < list.length; i += 1) {
       const file = list[i]!;
       try {
@@ -307,16 +344,16 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           favorite: false,
           hasCover: Boolean(meta.cover),
           lyrics: null,
-          waveform: await readWaveform(file, meta.duration),
+          waveform: undefined,
           source: "import",
         };
-        await putAudio(id, file);
-        if (meta.cover) await putCover(id, meta.cover);
-        await putTrack(track);
+        await storeImportedTrack(track, file, meta.cover);
         added.push(track);
+        set({ tracks: [track, ...get().tracks] });
       } catch (e) {
         console.warn(`SHINE: No se pudo importar ${file.name}`, e);
         failedCount += 1;
+        if (e instanceof DOMException && e.name === "QuotaExceededError") quotaHit = true;
       }
       set({ importProgress: { done: i + 1, total: list.length } });
     }
@@ -324,16 +361,30 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     let toastMsg = added.length === 1 ? "Canción añadida a tu biblioteca" : `${added.length} canciones añadidas`;
     if (failedCount > 0) {
       toastMsg = added.length > 0
-        ? `${added.length} añadidas, ${failedCount} fallaron (formato incompatible)`
-        : `No se pudieron importar los archivos (formato no compatible)`;
+        ? `${added.length} añadidas, ${failedCount} fallaron (no se pudieron guardar)`
+        : `No se pudieron importar los archivos.`;
     }
 
     set({
-      tracks: [...added, ...get().tracks],
       importing: false,
-      toast: toastMsg,
+      toast: quotaHit ? toastMsg + " El almacenamiento está lleno." : toastMsg,
     });
     persistSoon(get);
+    // Analysis is secondary. Process one track at a time without blocking the import result.
+    void (async () => {
+      for (const track of added) {
+        await new Promise((done) => window.setTimeout(done, 250));
+        const file = await getAudio(track.id);
+        if (!file) continue;
+        const waveform = await readWaveform(file, track.duration);
+        const current = get().tracks.find((entry) => entry.id === track.id);
+        if (current && waveform) {
+          const updated = { ...current, waveform };
+          await patchTrack(track.id, { waveform });
+          set((state) => ({ tracks: state.tracks.map((entry) => entry.id === track.id ? { ...entry, waveform: updated.waveform } : entry) }));
+        }
+      }
+    })().catch(() => recordPlayback("waveform-analysis-failed"));
     return added.map((track) => track.id);
   },
 
@@ -425,20 +476,19 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     for (const playlist of playlists) {
       if (!playlist.smart) await putPlaylist(playlist);
     }
-    const queue = get().queue.filter((qid) => qid !== id);
-    const { index } = get();
-    let { currentId, isPlaying } = get();
+    forgetPrepared(id);
+    const { currentId, index, isPlaying, queue: previous } = get();
+    const queue = previous.filter((qid) => qid !== id);
+    const before = previous.slice(0, index).filter((qid) => qid !== id).length;
     if (currentId === id) {
-      audioEngine.pause();
-      if (queue.length === 0) {
-        currentId = null;
-      } else {
-        currentId = queue[Math.min(index, queue.length - 1)] ?? null;
-      }
-      isPlaying = false;
-      if (currentId) await get().playTrack(currentId, queue);
-    }
-    set({ tracks, playlists, queue, currentId, isPlaying, toast: "Eliminada de la biblioteca" });
+      get().pauseMusic();
+      set({ tracks, playlists, queue, index: Math.max(0, before - 1), currentId: null, currentTime: 0, duration: 0, radioTrack: false });
+      if (isPlaying && queue[before]) await get().playTrack(queue[before]!, queue, { index: before });
+      else if (isPlaying && get().settings.radio !== false && tracks[0]) await get().playTrack(tracks[0].id, [tracks[0].id], { radio: true });
+    } else set({ tracks, playlists, queue, index: before });
+    persistNow(get);
+    applyMedia(get);
+    set({ toast: "Eliminada de la biblioteca" });
   },
 
   setLyrics: async (id, lyrics) => {
@@ -490,3 +540,12 @@ export function tracksForSmart(kind: SmartPlaylistKind): Track[] {
 }
 
 export { albumKey, artistKey, smartTrackIds };
+
+useLibraryStore.subscribe((next, previous) => {
+  if (!next.hydrated) return;
+  if (next.currentId !== previous.currentId || next.queue !== previous.queue ||
+      next.index !== previous.index || next.settings.radio !== previous.settings.radio ||
+      next.repeat !== previous.repeat || next.tracks.length !== previous.tracks.length || !previous.hydrated) {
+    prepareUpcoming(next);
+  }
+});

@@ -1,3 +1,6 @@
+import { RadioToggle } from "@/components/player/radio-toggle";
+import { playbackDiagnostics } from "@/lib/store/diagnostics";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
 import { ImportMusic } from "@/components/import-music";
@@ -17,12 +20,24 @@ function SettingsPage() {
   const setCrossfade = useLibraryStore((s) => s.setCrossfade);
   const setEq = useLibraryStore((s) => s.setEq);
   const setShowEq = useLibraryStore((s) => s.setShowEq);
+  const [diagnostics, setDiagnostics] = useState("");
   const bytes = tracks.reduce((sum, t) => sum + t.size, 0);
 
   return (
     <div className="pb-10">
       <PageHeader kicker="SHINE" title="Ajustes" />
       <div className="px-5 space-y-8">
+        <RadioToggle />
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">Diagnóstico · SHINE 2.0.0</h2>
+          <Button variant="subtle" onClick={async () => {
+            const report = playbackDiagnostics(useLibraryStore.getState().playbackStatus);
+            setDiagnostics(report);
+            try { await navigator.clipboard.writeText(report); } catch { /* Select and copy manually. */ }
+          }}>Copiar diagnóstico</Button>
+          {diagnostics && <textarea aria-label="Diagnóstico local" readOnly value={diagnostics}
+            className="mt-2 min-h-28 w-full rounded-xl bg-elevated p-3 text-xs text-fg" />}
+        </section>
         <section>
           <h2 className="mb-3 text-[11px] uppercase tracking-[0.16em] text-muted">Biblioteca</h2>
           <p className="text-sm text-fg">

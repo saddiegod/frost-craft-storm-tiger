@@ -208,3 +208,27 @@ export async function saveVideoDetails(id: string, patch: Partial<LocalVideo>): 
     transaction.onabort = () => reject(transaction.error);
   });
 }
+
+export async function patchTrack(id: string, patch: Partial<Track>): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("tracks", "readwrite");
+    const store = transaction.objectStore("tracks");
+    const read = store.get(id);
+    read.onsuccess = () => { if (read.result) store.put({ ...read.result, ...patch }); };
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+export async function storeImportedTrack(track: Track, file: Blob, cover?: Blob | null): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(["tracks", "audio", "covers"], "readwrite");
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+    transaction.objectStore("tracks").put(track);
+    transaction.objectStore("audio").put(file, track.id);
+    if (cover) transaction.objectStore("covers").put(cover, track.id);
+  });
+}

@@ -1,3 +1,5 @@
+import { RadioToggle } from "./radio-toggle";
+import { radioFor } from "@/lib/store/playback";
 import { useRef, useState } from "react";
 import { GripVertical, Play, Trash2 } from "lucide-react";
 import { CoverArt } from "@/components/cover-art";
@@ -15,6 +17,11 @@ export function QueueSheet() {
   const removeFromQueue = useLibraryStore((s) => s.removeFromQueue);
   const reorderQueue = useLibraryStore((s) => s.reorderQueue);
 
+  const radioEnabled = useLibraryStore((s) => s.settings.radio !== false);
+  const radioTrack = useLibraryStore((s) => s.radioTrack);
+  const repeat = useLibraryStore((s) => s.repeat);
+  const currentId = useLibraryStore((s) => s.currentId);
+  const suggested = open && radioEnabled && repeat === "off" ? radioFor({ tracks, queue, index, currentId }) : [];
   const dragging = useRef<number | null>(null);
   const [dropTarget, setDropTarget] = useState<number | null>(null);
   const now = queue[index] ? tracks.find((t) => t.id === queue[index]) : null;
@@ -22,9 +29,10 @@ export function QueueSheet() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen} title="Cola">
+      <div className="mb-4"><RadioToggle /></div>
       {now ? (
         <div className="mb-6">
-          <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-muted">Reproduciendo ahora</p>
+          <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-muted">{radioTrack ? "Elegida por SHINE Radio" : "Pista actual"}</p>
           <div className="flex items-center gap-3 rounded-lg bg-elevated px-3 py-3">
             <CoverArt track={now} size="xs" rounded="rounded-sm" />
             <div className="min-w-0">
@@ -104,6 +112,12 @@ export function QueueSheet() {
           })}
         </ul>
       )}
+      {suggested.length > 0 && <section className="pb-5">
+        <h3 className="mb-2 text-sm font-semibold text-accent">A continuación · SHINE Radio</h3>
+        <ul>{suggested.map((track) => <li key={track.id} className="py-2 text-sm">
+          {track.title} <span className="text-muted">· {track.artist}</span>
+        </li>)}</ul>
+      </section>}
     </Sheet>
   );
 }

@@ -15,18 +15,20 @@ export function syncMediaSession(
   position: number,
   duration: number,
   coverUrl: string | null,
+  playbackRate: number,
   handlers: Handlers,
 ) {
   if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
   const session = navigator.mediaSession;
   if (!track) {
     session.metadata = null;
+    session.playbackState = "none";
     return;
   }
   // Register the transport commands before publishing artwork and position.
   bindTransport(session, handlers);
   const artworkSrc = coverUrl || cachedGenerativeCover(`${track.artist}::${track.album}`);
-  session.metadata = new MediaMetadata({
+  if (typeof MediaMetadata !== "undefined") session.metadata = new MediaMetadata({
     title: track.title,
     artist: track.artist,
     album: track.album,
@@ -40,7 +42,7 @@ export function syncMediaSession(
   try {
     session.setPositionState({
       duration: duration || track.duration || 0,
-      playbackRate: 1,
+      playbackRate: playbackRate || 1,
       position: Math.min(position, duration || track.duration || 0),
     });
   } catch {
